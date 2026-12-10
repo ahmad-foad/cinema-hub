@@ -47,9 +47,10 @@ function footerHTML() {
         </div>
         <nav class="footer-links" aria-label="Contact">
             <a href="https://discord.com/invite/@fcahmad" target="_blank" rel="noopener">Discord</a>
-            <a href="https://t.me/ahmed_foad" target="_blank" rel="noopener">Telegram</a>
-            <a href="mailto:youremail@example.com">Email</a>
+            <button type="button" data-private-contact>Telegram</button>
+            <button type="button" data-private-contact>Email</button>
         </nav>
+        <p class="footer-private" role="status" aria-live="polite"></p>
     </div>`;
 }
 
@@ -74,6 +75,20 @@ function wireTheme(root) {
     });
 }
 
+// Telegram and email stay private: clicking them keeps you on the page and points to Discord.
+function wirePrivateContacts(root) {
+    const note = root.querySelector(".footer-private");
+    let timer;
+    root.querySelectorAll("[data-private-contact]").forEach((button) => {
+        button.addEventListener("click", () => {
+            note.textContent = `${button.textContent} is private for now. Say hi on Discord instead.`;
+            note.classList.add("is-shown");
+            clearTimeout(timer);
+            timer = setTimeout(() => note.classList.remove("is-shown"), 3200);
+        });
+    });
+}
+
 export function mountChrome() {
     const nav = document.getElementById("site-nav");
     if (nav) {
@@ -90,5 +105,6 @@ export function mountChrome() {
     if (footer) {
         footer.classList.add("site-footer");
         footer.innerHTML = footerHTML();
+        wirePrivateContacts(footer);
     }
 }

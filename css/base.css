@@ -296,7 +296,16 @@ kbd {
 .footer-inner { display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: end; }
 .footer-note { margin: 12px 0 0; color: var(--ink-3); font-size: 0.88rem; max-width: 46ch; }
 .footer-links { display: flex; gap: 24px; color: var(--ink-2); font-size: 0.92rem; }
-@media (hover: hover) and (pointer: fine) { .footer-links a:hover { color: var(--ink); } }
+.footer-links button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.footer-links button:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .footer-links a:hover, .footer-links button:hover { color: var(--ink); } }
+.footer-private {
+    flex-basis: 100%; margin: 0; text-align: right; color: var(--amber, #f2b44c); font-size: 0.88rem;
+    opacity: 0; transform: translateY(4px);
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.footer-private.is-shown { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .footer-private { transform: none; } }
 
 /* ===== Poster cards ====================================================== */
 
