@@ -5,11 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
-    <link rel="stylesheet" href="login.css">
+    <meta name="theme-color" content="#08090c">
+    <link rel="icon" href="./images/discord.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="./login.css">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
 </head>
 
 <body>
+    <div class="poster-wall" aria-hidden="true"></div>
+    <a class="auth-brand" href="/"><span class="brand-dot" aria-hidden="true"></span>Cinema<em>Hub</em></a>
     <div class="wrapper">
         <form id="register-form" class="login_box">
             <div class="login-header">
@@ -41,6 +48,7 @@
                 <label for="confirmPassword" class="label">Confirm Password</label>
                 <i class="bx bx-lock-alt icon"></i>
             </div>
+            <p class="form-error" id="form-error" role="alert"></p>
             <div class="input_box">
                 <button type="submit" class="input-submit">Register</button>
             </div>
@@ -54,8 +62,8 @@
 
         </form>
     </div>
-    <script src="./auth.js"></script>
-    <script src="./register.js" type="module"></script>
+    <script src="./js/auth.js"></script>
+    <script src="./js/pages/register.js" type="module"></script>
 </body>
 
 </html>

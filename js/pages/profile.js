@@ -1,0 +1,68 @@
+import { getTitles } from "../omdb.js";
+import { cardHTML, skeletonHTML, bindCards } from "../ui/cards.js";
+import { mountChrome } from "../ui/chrome.js";
+
+mountChrome();
+
+const $ = (id) => document.getElementById(id);
+const user = Auth.currentUser();
+
+$("profile-avatar").textContent = user.firstName[0] || "?";
+$("profile-name").textContent = `${user.firstName} ${user.lastName}`;
+$("profile-handle").textContent = `@${user.username}`;
+
+$("sign-out").addEventListener("click", () => {
+    Auth.logout();
+    location.href = "/login.html";
+});
+
+const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+function whenWatched(iso) {
+    const minutes = Math.round((new Date(iso) - Date.now()) / 60000);
+    if (minutes > -1) return "Just now";
+    if (minutes > -60) return relative.format(minutes, "minute");
+    if (minutes > -60 * 24) return relative.format(Math.round(minutes / 60), "hour");
+    return relative.format(Math.round(minutes / 1440), "day");
+}
+
+async function renderHistory() {
+    const grid = $("history-grid");
+    // Latest viewing of each title, newest first. Entries from the old site used numeric ids; skip those.
+    const latest = new Map();
+    for (const entry of Auth.getHistory()) {
+        if (/^tt\d+$/.test(entry.id)) latest.set(entry.id, entry.watchedAt);
+    }
+    const entries = [...latest].sort((a, b) => new Date(b[1]) - new Date(a[1]));
+
+    if (!entries.length) {
+        grid.innerHTML = `
+            <div class="history-empty">
+                <p class="display">The reel is empty.</p>
+                <p>Open any film or series and it will appear here.</p>
+                <a class="btn btn-primary" href="/">Find something to watch</a>
+            </div>`;
+        return;
+    }
+
+    const first = entries[entries.length - 1][1];
+    $("profile-since").textContent = new Date(first).toLocaleDateString("en", { month: "long", year: "numeric" });
+
+    grid.innerHTML = skeletonHTML(Math.min(entries.length, 6));
+    const titles = await getTitles(entries.map(([id]) => id));
+    const watchedAt = Object.fromEntries(entries);
+    grid.innerHTML = titles.map((t) => cardHTML(t, { note: whenWatched(watchedAt[t.id]) })).join("");
+    [...grid.children].forEach((card, i) => { card.classList.add("is-new"); card.style.setProperty("--i", Math.min(i, 8)); });
+    bindCards(grid, { ambient: true });
+
+    // A few numbers about your viewing.
+    $("stat-count").textContent = String(titles.length);
+    // Series runtimes are per episode, so only films count toward hours.
+    const minutes = titles.filter((t) => t.type === "movie").reduce((sum, t) => sum + (parseInt(t.runtime, 10) || 0), 0);
+    $("stat-hours").textContent = (minutes / 60).toFixed(minutes < 600 ? 1 : 0);
+    const genres = {};
+    titles.flatMap((t) => t.genres).forEach((g) => { genres[g] = (genres[g] || 0) + 1; });
+    const top = Object.entries(genres).sort((a, b) => b[1] - a[1])[0];
+    if (top) $("stat-genre").textContent = top[0];
+}
+
+renderHistory();

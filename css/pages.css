@@ -1,0 +1,111 @@
+/* Profile and About */
+
+.page { padding: calc(var(--nav-h) + clamp(40px, 8vh, 96px)) var(--page-x) 0; }
+
+/* ===== Profile ============================================================= */
+
+.profile-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(20px, 3vw, 36px);
+}
+
+.profile-avatar {
+    display: grid;
+    place-items: center;
+    width: clamp(88px, 11vw, 132px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font: 400 clamp(3rem, 6vw, 4.6rem)/1 var(--font-display);
+    color: var(--amber-ink);
+    background: radial-gradient(circle at 30% 25%, color-mix(in oklab, var(--amber) 80%, white), var(--amber) 45%, color-mix(in oklab, var(--glow) 60%, #000));
+    box-shadow: 0 30px 60px -24px color-mix(in oklab, var(--amber) 60%, transparent), inset 0 0 0 1px rgb(255 255 255 / 0.2);
+}
+
+.profile-name { margin: 12px 0 6px; font-size: clamp(2.8rem, 6vw, 5rem); }
+.profile-handle { margin: 0; font: 500 0.9rem/1 var(--font-mono); color: var(--ink-3); }
+.profile-signout svg { width: 18px; height: 18px; }
+
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: clamp(40px, 6vw, 64px) 0 0;
+    border-block: 1px solid var(--hairline);
+}
+.profile-stats > div { padding: 24px 0; }
+.profile-stats > div + div { padding-left: clamp(16px, 3vw, 32px); border-left: 1px solid var(--hairline); }
+.profile-stats dt { font: 600 0.7rem/1 var(--font-ui); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.profile-stats dd { margin: 12px 0 0; font: 400 clamp(2rem, 4vw, 3rem)/1 var(--font-display); }
+
+.history { margin-top: clamp(56px, 8vw, 88px); }
+.history-title { margin: 0 0 28px; font-size: clamp(2rem, 3.6vw, 2.9rem); }
+.history-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 36px clamp(16px, 2vw, 24px);
+}
+.history-grid .poster-card { width: auto; }
+
+.history-empty {
+    grid-column: 1 / -1;
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    padding: 48px;
+    border-radius: 24px;
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    background: color-mix(in oklab, var(--surface) 60%, transparent);
+}
+.history-empty .display { margin: 0; font-size: 2.4rem; }
+.history-empty p { margin: 0; color: var(--ink-2); }
+.history-empty .btn { margin-top: 20px; }
+
+@media (max-width: 640px) {
+    .profile-head { grid-template-columns: auto 1fr; }
+    .profile-signout { grid-column: 1 / -1; justify-self: start; }
+    .profile-stats { grid-template-columns: 1fr; }
+    .profile-stats > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--hairline); }
+}
+
+/* ===== About: end credits ================================================= */
+
+.about { max-width: 1100px; }
+
+.about-statement {
+    margin: 24px 0 0;
+    font-size: clamp(2.8rem, 6.4vw, 6rem);
+    line-height: 1;
+    text-wrap: balance;
+}
+.about-statement em { color: var(--amber); }
+
+.about-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px 48px;
+    margin-top: clamp(40px, 6vw, 64px);
+    color: var(--ink-2);
+    font-size: 1.08rem;
+    line-height: 1.7;
+}
+.about-body p { margin: 0; }
+
+.credits-roll {
+    margin: clamp(80px, 12vw, 140px) auto 0;
+    text-align: center;
+}
+.credits-roll ul { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 22px; }
+.credits-roll li { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: baseline; }
+.credits-roll .role { text-align: right; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3); }
+.credits-roll .name { text-align: left; font: 400 clamp(1.6rem, 3vw, 2.2rem)/1.1 var(--font-display); }
+.credits-group { margin: 40px 0 0; font: 500 0.8rem/1 var(--font-mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber); }
+
+.about > * { animation: card-in 600ms var(--ease-out) both; }
+.about > :nth-child(2) { animation-delay: 60ms; }
+.about > :nth-child(3) { animation-delay: 120ms; }
+.about > :nth-child(4) { animation-delay: 180ms; }
+
+@media (prefers-reduced-motion: reduce) {
+    .about > * { animation: fade-only 200ms ease both; }
+}

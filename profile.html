@@ -1,123 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile</title>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <link rel="stylesheet" href="movie-details.css">
-    <script src="./auth.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Your profile — Cinema Hub</title>
+    <meta name="theme-color" content="#08090c">
+    <link rel="icon" href="./images/discord.svg">
+    <script src="./js/theme.js"></script>
+    <script src="./js/auth.js"></script>
     <script>if (!Auth.currentUser()) location.replace("/login.html");</script>
-    <script src="./load-theme.js"></script>
-    <style>
-        :root {
-            --color-bg: #0D1B2A;
-            --color-text: #E0E1DD;
-        }
-
-        .light:root {
-            --color-bg: #dadada;
-            --color-text: #0D1B2A;
-        }
-
-        .profile-section {
-            margin-top: 40px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .logout-button {
-            background-color: #a63111;
-            color: #E0E1DD;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            gap: 8px
-        }
-
-        .logout-button i {
-            font-size: 22px;
-        }
-
-        .history-section {
-            margin-top: 10vh;
-            display: flex;
-            flex-direction: column;
-            gap: 40px;
-        }
-
-        .card-container {
-            margin-top: 20px;
-
-        }
-
-        .card {
-            background-color: var(--color-bg);
-            color: var(--color-text);
-            border-radius: 10px;
-            overflow: hidden;
-            transition: transform 0.3s ease-in;
-            box-shadow: 0 0 10px rgba(27, 152, 224, 0.5);
-        }
-
-        .card:hover {
-            transform: scale(1.05);
-        }
-
-        .card-img-top {
-            object-fit: cover;
-            height: 250px;
-        }
-
-        .card-body {
-            padding: 20px;
-        }
-
-        .card-title {
-            font-size: 1.3rem;
-            font-weight: bold;
-        }
-
-        .btn-primary {
-            background-color: #1B98E0;
-            border: none;
-        }
-
-        .btn-primary:hover {
-            background-color: #1565C0;
-        }
-
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/pages.css">
 </head>
-
 <body>
-<div id="navbar"></div>
-<script src="./navbar/navbar.js"></script>
+    <div class="ambient" aria-hidden="true"></div>
+    <header id="site-nav"></header>
 
-<div class="profile-section">
-    <i class='bx bxs-user-circle' style="font-size: 120px;"></i>
-    <h1 id="full-user-name"></h1>
-    <h6 id="username"></h6>
-    <button type="button" class="logout-button" id="logout-button">Logout
-        <i class='bx bx-log-out'></i>
-    </button>
-</div>
+    <main class="page">
+        <section class="profile-head">
+            <span class="profile-avatar" id="profile-avatar" aria-hidden="true"></span>
+            <div class="profile-who">
+                <p class="eyebrow">Member since <span id="profile-since">today</span></p>
+                <h1 class="display profile-name" id="profile-name"></h1>
+                <p class="profile-handle" id="profile-handle"></p>
+            </div>
+            <button class="btn btn-ghost profile-signout" type="button" id="sign-out">
+                Sign out
+                <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4M14 12H4"/></svg>
+            </button>
+        </section>
 
-<section class="history-section container">
-    <h2>History</h2>
-    <div id="history-container" class="row card-container ">
-    </div>
-</section>
+        <dl class="profile-stats" id="profile-stats">
+            <div><dt>Titles watched</dt><dd id="stat-count">0</dd></div>
+            <div><dt>Hours of film</dt><dd id="stat-hours">0</dd></div>
+            <div><dt>Your genre</dt><dd id="stat-genre">—</dd></div>
+        </dl>
 
-<script src="./profile.js" type="module"></script>
+        <section class="history" aria-labelledby="history-title">
+            <h2 class="display history-title" id="history-title">Your screenings</h2>
+            <div class="history-grid" id="history-grid"></div>
+        </section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/profile.js"></script>
 </body>
-
 </html>
