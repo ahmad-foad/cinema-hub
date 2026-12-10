@@ -1,0 +1,9 @@
+{
+  "cleanUrls": false,
+  "redirects": [
+    { "source": "/index.php", "destination": "/", "permanent": true },
+    { "source": "/Movie.php", "destination": "/movie.html", "permanent": true },
+    { "source": "/about-us.php", "destination": "/about-us.html", "permanent": true },
+    { "source": "/profile.php", "destination": "/profile.html", "permanent": true }
+  ]
+}

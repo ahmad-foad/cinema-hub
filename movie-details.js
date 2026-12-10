@@ -26,6 +26,11 @@ if (selectedItem) {
 }
 else { document.getElementById('details-title').textContent = "Item not found"; }
 
+// Save to the logged-in user's watch history (stored in this browser)
+if (selectedItem) {
+    Auth.addHistory(type, id);
+}
+
 
 // const connection = indexedDB.open('cinema-hub', 2)
 //
