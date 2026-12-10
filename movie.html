@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Cinema Hub</title>
+    <title>Movie Night</title>
     <meta name="theme-color" content="#08090c">
     <link rel="icon" href="./images/discord.svg">
     <script src="./js/theme.js"></script>
@@ -39,7 +39,7 @@
                             if (entry && entry.title.poster) {
                                 document.getElementById("film-poster-img").src =
                                     entry.title.poster.replace(/\._V1_.*\.(jpg|png)$/i, "._V1_SX400.$1");
-                                document.title = entry.title.title + " — Cinema Hub";
+                                document.title = entry.title.title + " — Movie Night";
                             }
                         } catch (e) {}
                     })();

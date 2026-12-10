@@ -55,7 +55,7 @@ function ticketHTML(t) {
 }
 
 function paint(t) {
-    document.title = `${t.title} — Cinema Hub`;
+    document.title = `${t.title} — Movie Night`;
     $("film-eyebrow").textContent = eyebrow(t);
     const title = $("film-title");
     title.textContent = t.title;
@@ -174,7 +174,7 @@ async function start() {
     const related = relatedIds(t.id);
     if (related.length) {
         const container = $("related");
-        container.innerHTML = shelfHTML({ id: "more", title: "If you liked this", note: "From the same corner of the hub", ids: related });
+        container.innerHTML = shelfHTML({ id: "more", title: "If you liked this", note: "More in the same spirit", ids: related });
         bindCards(container, { ambient: false });
         mountShelf($("more"), related);
     }
