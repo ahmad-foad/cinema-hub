@@ -43,7 +43,7 @@ function footerHTML() {
     <div class="footer-inner">
         <div>
             <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>Cinema<em>Hub</em></a>
-            <p class="footer-note">Made by Ahmed Fouad, Shkar Salar and Ahmed Sherzad. Film data from OMDb.</p>
+            <p class="footer-note">Made by Ahmed Fouad. Film data from OMDb.</p>
         </div>
         <nav class="footer-links" aria-label="Contact">
             <a href="https://discord.com/invite/@fcahmad" target="_blank" rel="noopener">Discord</a>
