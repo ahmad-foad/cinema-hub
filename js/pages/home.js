@@ -38,7 +38,10 @@ function paintHero(t) {
     $("hero-cta").href = detailsUrl(t.id);
     hero.poster.href = detailsUrl(t.id);
     hero.poster.setAttribute("aria-label", `Open ${t.title}`);
-    hero.poster.querySelector("img").src = posterAt(t.poster, 900);
+    const heroImg = hero.poster.querySelector("img");
+    heroImg.sizes = "(max-width: 900px) min(52vw, 260px), 400px";
+    heroImg.srcset = `${posterAt(t.poster, 420)} 420w, ${posterAt(t.poster, 600)} 600w, ${posterAt(t.poster, 900)} 900w`;
+    heroImg.src = posterAt(t.poster, 900);
     $("hero-backdrop").src = posterAt(t.poster, 300);
     [...hero.reel.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === hero.index)));
     paletteOf(posterAt(t.poster, 300)).then((p) => p && setAmbient(p));

@@ -25,9 +25,9 @@
 .hero-backdrop img {
     position: absolute;
     right: -5%;
-    top: -15%;
+    top: -12vh;
     width: 75%;
-    height: 130%;
+    height: min(130vh, 1100px);
     object-fit: cover;
     filter: blur(70px) saturate(1.4);
     opacity: 0.38;

@@ -29,7 +29,7 @@ export function cardHTML(title, { note } = {}) {
     <a class="poster-card" href="${detailsUrl(title.id)}" data-id="${escape(title.id)}" data-poster="${escape(poster || "")}">
         <span class="poster-frame">
             ${poster
-                ? `<img src="${escape(poster)}" alt="" loading="lazy" decoding="async" draggable="false">`
+                ? `<img src="${escape(poster)}" srcset="${escape(posterAt(title.poster, 220))} 220w, ${escape(posterAt(title.poster, 320))} 320w, ${escape(poster)} 400w" sizes="(max-width: 1020px) 148px, 210px" alt="" loading="lazy" decoding="async" draggable="false">`
                 : `<span class="poster-fallback">${escape(title.title)}</span>`}
             <span class="poster-glare" aria-hidden="true"></span>
             ${score ? `<span class="poster-score" aria-label="IMDb ${score}">${score.toFixed(1)}</span>` : ""}

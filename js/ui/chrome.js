@@ -23,7 +23,7 @@ function navHTML() {
         : `<a class="nav-signin" href="/login.html">Sign in</a>`;
     return `
     <div class="nav-inner">
-        <a class="brand" href="/" aria-label="Movie Night home"><span class="brand-dot" aria-hidden="true"></span>Movie<em>Night</em></a>
+        <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span><span>Movie</span> <em>Night</em></a>
         <nav class="nav-links" aria-label="Main">
             ${link("/", "Tonight")}
             ${link("/about-us.html", "About")}
@@ -42,7 +42,7 @@ function footerHTML() {
     return `
     <div class="footer-inner">
         <div>
-            <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>Movie<em>Night</em></a>
+            <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span><span>Movie</span> <em>Night</em></a>
             <p class="footer-note">Made by Ahmed Fouad. Film data from OMDb.</p>
         </div>
         <nav class="footer-links" aria-label="Contact">

@@ -71,6 +71,7 @@ function paint(t) {
     }
 
     wireSave(t.id);
+    wireShare(t);
 
     const imdb = $("imdb-link");
     imdb.href = `https://www.imdb.com/title/${t.id}/`;
@@ -204,4 +205,41 @@ function wireSave(id) {
         }
         render();
     });
+}
+
+// Share: the phone's own share sheet where there is one, otherwise copy the link.
+function wireShare(t) {
+    const button = $("share-btn");
+    if (!button || button.dataset.wired) return;
+    button.dataset.wired = "1";
+    const label = button.querySelector("span");
+    let timer;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+        const url = `${location.origin}/movie.html?id=${t.id}`;
+        const data = { title: `${t.title} — Movie Night`, text: `Watch ${t.title} tonight?`, url };
+        if (navigator.share && navigator.canShare?.(data) !== false && matchMedia("(pointer: coarse)").matches) {
+            try { await navigator.share(data); } catch { /* closed the sheet */ }
+            return;
+        }
+        label.textContent = (await copyText(url)) ? "Link copied" : "Copy failed";
+        clearTimeout(timer);
+        timer = setTimeout(() => { label.textContent = "Share"; }, 2000);
+    });
+}
+
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        // Older browsers, or the clipboard API refused: copy through a hidden field.
+        const field = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
+        field.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+        document.body.append(field);
+        field.select();
+        const ok = document.execCommand("copy");
+        field.remove();
+        return ok;
+    }
 }
