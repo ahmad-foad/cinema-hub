@@ -52,7 +52,13 @@
         </dl>
 
         <section class="history" aria-labelledby="diary-title" id="diary-section" hidden>
-            <h2 class="display history-title" id="diary-title">Your diary <span class="diary-avg" id="diary-avg"></span></h2>
+            <div class="diary-head">
+                <h2 class="display history-title" id="diary-title">Your diary <span class="diary-avg" id="diary-avg"></span></h2>
+                <button class="btn btn-primary year-btn" type="button" id="year-btn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6-5.1-2.7-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>
+                    <span>Your year in film</span>
+                </button>
+            </div>
             <div class="history-grid" id="diary-grid"></div>
         </section>
 
@@ -68,6 +74,16 @@
     </main>
 
     <footer id="site-footer"></footer>
+
+    <dialog class="year-dialog" id="year-dialog" aria-labelledby="year-dialog-title">
+        <h2 class="sr-only" id="year-dialog-title">Your year in film</h2>
+        <div class="year-preview" id="year-preview"><p class="year-loading">Developing your card…</p></div>
+        <div class="year-actions">
+            <button class="btn btn-primary" type="button" id="year-share" disabled>Share</button>
+            <a class="btn btn-ghost" id="year-download" download="my-year-in-film.jpg" aria-disabled="true">Download</a>
+            <button class="btn btn-ghost" type="button" id="year-close">Close</button>
+        </div>
+    </dialog>
     <script type="module" src="./js/pages/profile.js"></script>
 </body>
 </html>

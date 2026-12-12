@@ -1,6 +1,7 @@
 import { getTitles } from "../omdb.js";
 import { cardHTML, skeletonHTML, bindCards } from "../ui/cards.js";
 import { mountChrome } from "../ui/chrome.js";
+import { yearSummary, drawYearCard } from "../ui/year-card.js";
 
 mountChrome();
 
@@ -55,6 +56,43 @@ async function renderDiary() {
     }).join("");
     grid.querySelectorAll(".poster-sub").forEach((sub) => sub.classList.add("diary-note"));
     bindCards(grid, { ambient: true });
+    wireYearCard(entries, titles);
+}
+
+// Your year in film: a share card built from the diary.
+function wireYearCard(entries, titles) {
+    const dialog = $("year-dialog");
+    const preview = $("year-preview");
+    const share = $("year-share");
+    const download = $("year-download");
+    let file = null;
+    let url = "";
+
+    $("year-btn").addEventListener("click", async () => {
+        dialog.showModal();
+        if (file) return;
+        const blob = await drawYearCard({ name: user.firstName || user.username, summary: yearSummary(entries, titles) });
+        if (!blob) {
+            preview.innerHTML = `<p class="year-loading">Couldn’t draw the card. Try again in a moment.</p>`;
+            return;
+        }
+        file = new File([blob], "my-year-in-film.jpg", { type: "image/jpeg" });
+        url = URL.createObjectURL(blob);
+        preview.innerHTML = `<img src="${url}" alt="Your year in film card">`;
+        download.href = url;
+        download.removeAttribute("aria-disabled");
+        share.disabled = false;
+        // No share sheet with files (most computers): Download is the way.
+        if (!navigator.canShare?.({ files: [file] })) share.hidden = true;
+    });
+
+    share.addEventListener("click", async () => {
+        try {
+            await navigator.share({ files: [file], title: "My year in film", text: "My year in film, on Movie Night" });
+        } catch { /* closed the sheet */ }
+    });
+    $("year-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 }
 renderDiary();
 

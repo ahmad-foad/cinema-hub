@@ -63,4 +63,4 @@ fire. It now saves the moment you press Save.
 
 **Ideas for next time:**
 - Accounts that sync across devices, so the watchlist and diary follow you from phone to computer.
-- Your diary as a shareable "year in film" card.
+- (Done 12 Dec: "Your year in film" share card on the profile.)
