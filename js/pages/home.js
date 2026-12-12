@@ -1,5 +1,5 @@
 import { getTitles, peekTitle, posterAt } from "../omdb.js";
-import { featured, shelves, doubleBill } from "../catalog.js";
+import { featured, shelves, doubleBill, relatedIds } from "../catalog.js";
 import { paletteOf, setAmbient } from "../ambient.js";
 import { skeletonHTML, bindCards, detailsUrl, escape } from "../ui/cards.js";
 import { shelfHTML, fillShelf, mountShelf } from "../ui/shelf.js";
@@ -139,15 +139,36 @@ function startShelves() {
     const [first, second, ...rest] = shelves;
     const saved = window.Auth?.getWatchlist() || [];
     const yourList = saved.length ? { id: "your-list", title: "Your list", note: "Saved for later", ids: saved } : null;
-    browse.innerHTML = [yourList && shelfHTML(yourList), shelfHTML(first), shelfHTML(second), doubleBillHTML(), ...rest.map(shelfHTML)]
-        .filter(Boolean).join("");
+    const personal = [yourList, becauseYouSaved(saved), recentlyViewed()].filter(Boolean);
+    browse.innerHTML = [...personal.map(shelfHTML), shelfHTML(first), shelfHTML(second), doubleBillHTML(), ...rest.map(shelfHTML)]
+        .join("");
     bindCards(browse, { ambient: true });
-    if (yourList) mountShelf($(yourList.id), yourList.ids);
+    for (const shelf of personal) mountShelf($(shelf.id), shelf.ids);
 
     for (const shelf of shelves) {
         mountShelf($(shelf.id), shelf.ids);
     }
     fillShelf(document.querySelector(".double-bill"), doubleBill.ids);
+}
+
+// "Because you saved X": titles in the same spirit as your latest save, minus what you've already saved.
+function becauseYouSaved(saved) {
+    const latest = saved[0];
+    if (!latest) return null;
+    const ids = relatedIds(latest, 14).filter((id) => !saved.includes(id)).slice(0, 10);
+    if (ids.length < 3) return null;
+    const name = peekTitle(latest)?.title;
+    return { id: "because-saved", title: name ? `Because you saved ${name}` : "More like your list", note: "Picked from the same shelves", ids };
+}
+
+// Recently viewed: the titles you opened last, newest first.
+function recentlyViewed() {
+    const seen = [];
+    for (const entry of [...(window.Auth?.getHistory() || [])].reverse()) {
+        if (/^tt\d+$/.test(entry.id) && !seen.includes(entry.id)) seen.push(entry.id);
+        if (seen.length === 10) break;
+    }
+    return seen.length >= 2 ? { id: "recent", title: "Recently viewed", note: "Pick up where you left off", ids: seen } : null;
 }
 
 // The hero loads first; shelves follow so the first paint isn't competing for the network.
