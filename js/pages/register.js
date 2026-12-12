@@ -1,4 +1,5 @@
 import { mountPosterWall } from "../ui/poster-wall.js";
+import { cloudRegister } from "../sync.js";
 
 mountPosterWall(document.querySelector(".poster-wall"));
 
@@ -29,7 +30,7 @@ registerForm.addEventListener("submit", async (event) => {
     }
 
     try {
-        await Auth.register(data);
+        await cloudRegister(data);
         location.href = "/login.html?registered=1";
     } catch (e) {
         showError(e.message);

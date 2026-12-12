@@ -1,4 +1,5 @@
 import { mountPosterWall } from "../ui/poster-wall.js";
+import { cloudLogin } from "../sync.js";
 
 mountPosterWall(document.querySelector(".poster-wall"));
 
@@ -19,7 +20,7 @@ loginForm.addEventListener("submit", async (event) => {
     const data = Object.fromEntries(new FormData(loginForm));
     const remember = document.getElementById("remember").checked;
 
-    if (await Auth.login(data.username, data.password, remember)) {
+    if (await cloudLogin(data.username, data.password, remember)) {
         // Only same-site paths, so a crafted link can't send people elsewhere.
         const next = new URLSearchParams(location.search).get("next") || "";
         location.href = /^\/(?!\/)/.test(next) ? next : "/";

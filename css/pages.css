@@ -141,3 +141,6 @@
 .year-actions [aria-disabled="true"] { opacity: 0.45; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .year-dialog, .year-dialog:not([open]) { transform: none; } }
 .year-actions [hidden] { display: none; }
+.sync-note { margin: 8px 0 0; font: 500 0.82rem/1.3 var(--font-ui); color: var(--ink-3); }
+.sync-note[data-state="on"]::before { content: "● "; color: #5fc47a; }
+.sync-note[data-state="signed-out-of-cloud"] { color: var(--amber); }

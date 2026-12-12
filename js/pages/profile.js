@@ -2,6 +2,7 @@ import { getTitles } from "../omdb.js";
 import { cardHTML, skeletonHTML, bindCards } from "../ui/cards.js";
 import { mountChrome } from "../ui/chrome.js";
 import { yearSummary, drawYearCard } from "../ui/year-card.js";
+import { cloudLogout, syncState } from "../sync.js";
 
 mountChrome();
 
@@ -12,9 +13,20 @@ $("profile-avatar").textContent = user.firstName[0] || "?";
 $("profile-name").textContent = `${user.firstName} ${user.lastName}`;
 $("profile-handle").textContent = `@${user.username}`;
 
-$("sign-out").addEventListener("click", () => {
+$("sign-out").addEventListener("click", async () => {
+    await cloudLogout();
     Auth.logout();
     location.href = "/login.html";
+});
+
+// Sync status under your name.
+syncState().then((state) => {
+    const note = $("sync-note");
+    if (state === "on") note.textContent = "Synced across your devices";
+    else if (state === "signed-out-of-cloud") note.textContent = "Sign out and back in to sync your lists across devices";
+    else return;
+    note.dataset.state = state;
+    note.hidden = false;
 });
 
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });

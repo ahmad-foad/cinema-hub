@@ -90,6 +90,8 @@ function wirePrivateContacts(root) {
 }
 
 export function mountChrome() {
+    // Cloud sync (off until js/sync-config.js is filled in). Loaded separately so it can never stop the page.
+    if (window.Auth?.currentUser()) import("../sync.js").then((m) => m.startSync()).catch(() => {});
     // Installable app + offline page. Skipped on browsers without service workers.
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     const nav = document.getElementById("site-nav");

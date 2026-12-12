@@ -18,6 +18,8 @@
 
     function write(key, value) {
         localStorage.setItem(key, JSON.stringify(value));
+        // Lets the cloud sync (js/sync.js) know your lists changed.
+        if (key !== USERS_KEY) window.dispatchEvent(new Event("movienight:datachange"));
     }
 
     async function hashPassword(username, password) {
@@ -103,6 +105,54 @@
             all[user.key] = saved ? [String(id), ...list] : list;
             write(WATCHLIST_KEY, all);
             return saved;
+        },
+
+        // ----- Used by cloud sync (js/sync.js) -----
+
+        // Everything personal for the signed-in user, as one object.
+        exportData() {
+            const user = this.currentUser();
+            if (!user) return null;
+            return {
+                watchlist: read(WATCHLIST_KEY, {})[user.key] || [],
+                diary: read(DIARY_KEY, {})[user.key] || {},
+                history: (read(HISTORY_KEY, {})[user.key] || []).slice(-500),
+            };
+        },
+
+        // Replace the signed-in user's lists with these.
+        importData(data) {
+            const user = this.currentUser();
+            if (!user || !data) return;
+            for (const [key, value, empty] of [
+                [WATCHLIST_KEY, data.watchlist, []],
+                [DIARY_KEY, data.diary, {}],
+                [HISTORY_KEY, data.history, []],
+            ]) {
+                const all = read(key, {});
+                all[user.key] = value ?? empty;
+                write(key, all);
+            }
+        },
+
+        // Signing in on a new device: create (or refresh) this account here, then start a session.
+        async adoptUser({ username, firstName, lastName }, password, remember) {
+            const key = normalize(username);
+            const users = read(USERS_KEY, {});
+            users[key] = {
+                username: String(username).trim(),
+                firstName: String(firstName || users[key]?.firstName || "").trim(),
+                lastName: String(lastName || users[key]?.lastName || "").trim(),
+                password: await hashPassword(key, password),
+            };
+            write(USERS_KEY, users);
+            localStorage.removeItem(SESSION_KEY);
+            sessionStorage.removeItem(SESSION_KEY);
+            (remember ? localStorage : sessionStorage).setItem(SESSION_KEY, key);
+        },
+
+        hasLocalUser(username) {
+            return Boolean(read(USERS_KEY, {})[normalize(username)]);
         },
 
         // Diary: titles you've seen, with 1-5 stars and an optional short note.
