@@ -72,11 +72,9 @@ function isDirty() {
 
 /* ----- Pull and push ----- */
 
-let applying = false;
-
+// Auth.importData writes quietly, so the download itself never counts as a local change.
 function apply(data) {
-    applying = true;
-    try { Auth.importData(data); } finally { applying = false; }
+    Auth.importData(data);
 }
 
 // Both sides changed (say, saved offline): keep everything from both.
@@ -191,13 +189,12 @@ export async function startSync() {
     if (!syncEnabled || started || !Auth.currentUser()) return;
     started = true;
 
-    // Listen first, so a click made while we're still connecting is never lost.
+    // Listen first, so a click made while we're still connecting is sent once we're connected.
     let sb = null;
     let userId = null;
     let timer;
+    // (auth.js has already marked the change as unsent; this just sends it soon.)
     window.addEventListener("movienight:datachange", () => {
-        if (applying) return;
-        setDirty(true);
         clearTimeout(timer);
         timer = setTimeout(() => { if (userId) push(sb, userId); }, 1200);
     });

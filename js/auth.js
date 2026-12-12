@@ -16,10 +16,21 @@
         }
     }
 
+    const DIRTY_KEY = "cinemaHub.syncDirty";
+    let quiet = false; // true while cloud sync is writing, so its own writes don't count as your changes
+
     function write(key, value) {
         localStorage.setItem(key, JSON.stringify(value));
-        // Lets the cloud sync (js/sync.js) know your lists changed.
-        if (key !== USERS_KEY) window.dispatchEvent(new Event("movienight:datachange"));
+        if (key === USERS_KEY || quiet) return;
+        // Remember there's a change the cloud hasn't got yet (even if sync hasn't started on this page),
+        // and tell js/sync.js so it can send it.
+        const session = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+        if (session) {
+            const dirty = read(DIRTY_KEY, {});
+            dirty[session] = true;
+            localStorage.setItem(DIRTY_KEY, JSON.stringify(dirty));
+        }
+        window.dispatchEvent(new Event("movienight:datachange"));
     }
 
     async function hashPassword(username, password) {
@@ -124,6 +135,8 @@
         importData(data) {
             const user = this.currentUser();
             if (!user || !data) return;
+            quiet = true;
+            try {
             for (const [key, value, empty] of [
                 [WATCHLIST_KEY, data.watchlist, []],
                 [DIARY_KEY, data.diary, {}],
@@ -132,6 +145,9 @@
                 const all = read(key, {});
                 all[user.key] = value ?? empty;
                 write(key, all);
+            }
+            } finally {
+                quiet = false;
             }
         },
 
