@@ -260,3 +260,91 @@ html.light .beam { mix-blend-mode: multiply; opacity: 0.35; }
     .live-dot { animation: none; }
     .score-ring { animation: none; }
 }
+
+/* ===== Pick for me ======================================================== */
+
+.pick {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 44px 40px 36px;
+    border: 0;
+    border-radius: 32px;
+    overflow: auto;
+    color: var(--ink);
+    background: color-mix(in oklab, var(--bg) 82%, transparent);
+    backdrop-filter: blur(28px) saturate(150%);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 12%, transparent), 0 40px 120px -30px rgba(0, 0, 0, 0.8);
+    opacity: 1;
+    transform: none;
+    transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete;
+}
+.pick:not([open]) { opacity: 0; transform: scale(0.96); transition-duration: 180ms; }
+@starting-style { .pick[open] { opacity: 0; transform: scale(0.96); } }
+.pick::backdrop {
+    background: rgba(4, 4, 6, 0.6);
+    backdrop-filter: blur(6px);
+    transition: opacity 260ms var(--ease-out), overlay 260ms allow-discrete, display 260ms allow-discrete;
+}
+.pick:not([open])::backdrop { opacity: 0; }
+@starting-style { .pick[open]::backdrop { opacity: 0; } }
+
+.pick-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 40px; height: 40px; border: 0; border-radius: 50%;
+    display: grid; place-items: center; cursor: pointer;
+    color: var(--ink-2); background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.pick-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.pick-step { animation: pick-in 320ms var(--ease-out); }
+@keyframes pick-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
+
+.pick-q { font-family: var(--font-display); font-weight: 400; font-size: clamp(2rem, 6vw, 2.6rem); line-height: 1.05; letter-spacing: -0.015em; margin: 10px 0 26px; }
+.pick-choices { display: grid; gap: 10px; }
+.pick-choices-grid { grid-template-columns: 1fr 1fr; }
+.pick-choice {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+    padding: 18px 20px; border: 0; border-radius: 18px; cursor: pointer; text-align: left;
+    font: inherit; font-size: 1.05rem; font-weight: 600; color: var(--ink);
+    background: color-mix(in oklab, var(--ink) 7%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 10%, transparent);
+    transition: transform 160ms var(--ease-out), background 160ms ease, box-shadow 160ms ease;
+}
+.pick-choice small { font-size: 0.8rem; font-weight: 500; color: var(--ink-3); }
+.pick-choice:active { transform: scale(0.97); }
+.pick-choice:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--amber); }
+@media (hover: hover) and (pointer: fine) {
+    .pick-choice:hover { background: color-mix(in oklab, var(--amber) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--amber) 45%, transparent); }
+}
+.pick-back { margin-top: 18px; padding: 6px 0; border: 0; background: none; font: inherit; font-size: 0.92rem; color: var(--ink-3); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .pick-back:hover { color: var(--ink); } }
+
+/* The reveal: the poster starts dim and small, then the light comes up on it. */
+.pick-result { --pick-glow: var(--amber); text-align: center; }
+.pick-poster {
+    display: block; width: min(220px, 52vw); aspect-ratio: 2 / 3; object-fit: cover;
+    margin: 16px auto 22px; border-radius: 18px;
+    opacity: 0.25; transform: scale(0.92); filter: brightness(0.4);
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.9);
+    transition: opacity 500ms var(--ease-out), transform 700ms var(--ease-drawer), filter 900ms var(--ease-out), box-shadow 900ms var(--ease-out);
+}
+.pick-result.is-lit .pick-poster {
+    opacity: 1; transform: none; filter: none;
+    box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.9), 0 20px 110px -20px var(--pick-glow);
+}
+.pick-title { font-size: clamp(2rem, 7vw, 2.8rem); line-height: 1; margin: 0; }
+.pick-facts { margin: 10px 0 24px; color: var(--ink-2); font-size: 0.95rem; }
+.pick-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+@media (max-width: 480px) {
+    .pick { padding: 40px 22px 26px; border-radius: 28px; }
+    .pick-choices-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pick, .pick:not([open]) { transform: none; }
+    .pick-step { animation-name: pick-fade; }
+    .pick-poster, .pick-result.is-lit .pick-poster { transform: none; }
+}
+@keyframes pick-fade { from { opacity: 0; } }
+@media (prefers-reduced-transparency: reduce) { .pick { background: var(--bg); backdrop-filter: none; } }
+.pick-facts .nowrap { white-space: nowrap; }

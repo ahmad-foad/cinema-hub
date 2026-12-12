@@ -5,9 +5,11 @@ import { skeletonHTML, bindCards, detailsUrl, escape } from "../ui/cards.js";
 import { shelfHTML, fillShelf, mountShelf } from "../ui/shelf.js";
 import { scoresHTML } from "../ui/scores.js";
 import { mountChrome } from "../ui/chrome.js";
+import { mountPick } from "../ui/pick.js";
 import { spring, reducedMotion } from "../motion.js";
 
 mountChrome();
+mountPick(document.getElementById("pick-for-me"));
 
 const $ = (id) => document.getElementById(id);
 
