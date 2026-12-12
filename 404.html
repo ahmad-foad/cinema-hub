@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Reel missing — Movie Night</title>
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#08090c">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+    <link rel="icon" href="/images/discord.svg">
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="/css/base.css">
+    <style>
+        .lost {
+            min-height: calc(100svh - var(--nav-h) - 160px);
+            display: grid;
+            place-content: center;
+            justify-items: center;
+            gap: 18px;
+            padding: 64px var(--page-x);
+            text-align: center;
+        }
+        .lost-code {
+            font: 400 clamp(5rem, 18vw, 10rem)/0.9 var(--font-display);
+            font-style: italic;
+            color: var(--amber);
+            text-shadow: 0 0 60px color-mix(in oklab, var(--amber) 40%, transparent);
+        }
+        .lost h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1.05; text-wrap: balance; }
+        .lost p:not(.lost-code) { margin: 0; max-width: 40ch; color: var(--ink-2); }
+        .lost .lost-code { margin: 0; }
+        .lost-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 14px; }
+    </style>
+</head>
+<body>
+    <div class="ambient" aria-hidden="true"></div>
+    <header id="site-nav"></header>
+
+    <main class="lost">
+        <p class="lost-code" aria-hidden="true">404</p>
+        <h1 class="display">This reel is missing.</h1>
+        <p>The page you’re looking for was moved, renamed, or never made it out of the edit.</p>
+        <div class="lost-actions">
+            <a class="btn btn-primary" href="/">Back to tonight’s films</a>
+            <button class="btn btn-ghost" type="button" id="lost-search">Search titles</button>
+        </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module">
+        import { mountChrome } from "/js/ui/chrome.js";
+        mountChrome();
+        // Open the same search palette the nav uses.
+        document.getElementById("lost-search").addEventListener("click", () => {
+            document.querySelector("#site-nav button[aria-label^='Search'], #site-nav .search-btn")?.click();
+        });
+    </script>
+</body>
+</html>

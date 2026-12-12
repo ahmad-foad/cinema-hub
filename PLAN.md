@@ -43,5 +43,24 @@ as a fallback), "/" and Ctrl+K search, and profile stats.
 - **Files:** 404.html (Vercel serves it automatically for missing pages).
 - **Test:** an unknown URL locally and live shows the page with a 404 status.
 
-## Progress
-(filled in as phases ship)
+## Progress (morning summary)
+| Phase | Status | Commit |
+| --- | --- | --- |
+| 1. Rate and log ("Seen it" + diary) | Live | 9e27df9 |
+| 2. Where to watch (JustWatch) | Live | d584758 |
+| 3. Because you saved / Recently viewed | Live | ffa26e0 |
+| 4. 404 page | Live | see git log |
+
+**Checked for each phase:**
+- Desktop and mobile, dark and light themes, no console errors.
+- Save, Share, Pick for me and the signed-out sign-in redirect all still work.
+- Signed-out visitors see the home page exactly as before.
+
+**Fixed along the way:** the rating card first saved on the dialog's "close" event, which this browser didn't always
+fire. It now saves the moment you press Save.
+
+**Test data:** the temporary test account (diary_test_viewer) was removed from this browser afterwards.
+
+**Ideas for next time:**
+- Accounts that sync across devices, so the watchlist and diary follow you from phone to computer.
+- Your diary as a shareable "year in film" card.
