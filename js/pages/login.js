@@ -20,7 +20,9 @@ loginForm.addEventListener("submit", async (event) => {
     const remember = document.getElementById("remember").checked;
 
     if (await Auth.login(data.username, data.password, remember)) {
-        location.href = "/";
+        // Only same-site paths, so a crafted link can't send people elsewhere.
+        const next = new URLSearchParams(location.search).get("next") || "";
+        location.href = /^\/(?!\/)/.test(next) ? next : "/";
     } else {
         showError("That username and password don’t match.");
     }

@@ -134,8 +134,12 @@ function doubleBillHTML() {
 
 function startShelves() {
     const [first, second, ...rest] = shelves;
-    browse.innerHTML = [shelfHTML(first), shelfHTML(second), doubleBillHTML(), ...rest.map(shelfHTML)].join("");
+    const saved = window.Auth?.getWatchlist() || [];
+    const yourList = saved.length ? { id: "your-list", title: "Your list", note: "Saved for later", ids: saved } : null;
+    browse.innerHTML = [yourList && shelfHTML(yourList), shelfHTML(first), shelfHTML(second), doubleBillHTML(), ...rest.map(shelfHTML)]
+        .filter(Boolean).join("");
     bindCards(browse, { ambient: true });
+    if (yourList) mountShelf($(yourList.id), yourList.ids);
 
     for (const shelf of shelves) {
         mountShelf($(shelf.id), shelf.ids);

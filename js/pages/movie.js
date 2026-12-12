@@ -70,6 +70,8 @@ function paint(t) {
         $("film-awards").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a5 5 0 0 0 5-5V4H7v6a5 5 0 0 0 5 5Zm0 0v5m-4 0h8M7 6H4v2a3 3 0 0 0 3 3m10-5h3v2a3 3 0 0 1-3 3"/></svg>${escape(t.awards)}`;
     }
 
+    wireSave(t.id);
+
     const imdb = $("imdb-link");
     imdb.href = `https://www.imdb.com/title/${t.id}/`;
     imdb.hidden = false;
@@ -181,3 +183,25 @@ async function start() {
 }
 
 start();
+
+// Save for later. Signed-out visitors are sent to sign in, then brought back here.
+function wireSave(id) {
+    const button = $("save-btn");
+    if (!button || button.dataset.wired) return;
+    button.dataset.wired = "1";
+    const label = button.querySelector("span");
+    const render = () => {
+        const saved = Auth.isSaved(id);
+        button.setAttribute("aria-pressed", String(saved));
+        label.textContent = saved ? "Saved" : "Save";
+    };
+    render();
+    button.hidden = false;
+    button.addEventListener("click", () => {
+        if (Auth.toggleWatchlist(id) === null) {
+            location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+            return;
+        }
+        render();
+    });
+}

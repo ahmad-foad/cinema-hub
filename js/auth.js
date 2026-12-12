@@ -3,6 +3,7 @@
 (function () {
     const USERS_KEY = "cinemaHub.users";
     const HISTORY_KEY = "cinemaHub.history";
+    const WATCHLIST_KEY = "cinemaHub.watchlist";
     const SESSION_KEY = "cinemaHub.session";
 
     function read(key, fallback) {
@@ -79,6 +80,28 @@
             const user = this.currentUser();
             if (!user) return [];
             return read(HISTORY_KEY, {})[user.key] || [];
+        },
+
+        // Watchlist: imdbIDs, most recently saved first.
+        getWatchlist() {
+            const user = this.currentUser();
+            return user ? read(WATCHLIST_KEY, {})[user.key] || [] : [];
+        },
+
+        isSaved(id) {
+            return this.getWatchlist().includes(String(id));
+        },
+
+        // Returns true if now saved, false if removed, null when nobody is signed in.
+        toggleWatchlist(id) {
+            const user = this.currentUser();
+            if (!user || !id) return null;
+            const all = read(WATCHLIST_KEY, {});
+            const list = (all[user.key] || []).filter((x) => x !== String(id));
+            const saved = list.length === (all[user.key] || []).length;
+            all[user.key] = saved ? [String(id), ...list] : list;
+            write(WATCHLIST_KEY, all);
+            return saved;
         },
     };
 })();

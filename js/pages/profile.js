@@ -25,6 +25,18 @@ function whenWatched(iso) {
     return relative.format(Math.round(minutes / 1440), "day");
 }
 
+async function renderSaved() {
+    const ids = Auth.getWatchlist();
+    if (!ids.length) return;
+    $("saved-section").hidden = false;
+    const grid = $("saved-grid");
+    grid.innerHTML = skeletonHTML(Math.min(ids.length, 6));
+    const titles = await getTitles(ids);
+    grid.innerHTML = titles.map((t) => cardHTML(t)).join("");
+    bindCards(grid, { ambient: true });
+}
+renderSaved();
+
 async function renderHistory() {
     const grid = $("history-grid");
     // Latest viewing of each title, newest first. Entries from the old site used numeric ids; skip those.

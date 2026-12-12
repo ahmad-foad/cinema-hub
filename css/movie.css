@@ -307,3 +307,9 @@ html.lights-down .site-nav { transition: scale 600ms var(--ease-drawer), filter 
     .screening, .screening:not([open]) { transform: none; filter: none; }
     html.lights-down .film, html.lights-down .site-nav { scale: 1; }
 }
+
+/* Save for later: the bookmark fills in amber once saved. */
+.save-btn svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; transition: fill 200ms var(--ease-out), transform 260ms var(--ease-drawer); }
+.save-btn[aria-pressed="true"] { color: var(--amber); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--amber) 55%, transparent); }
+.save-btn[aria-pressed="true"] svg { fill: currentColor; transform: scale(1.08); }
+@media (prefers-reduced-motion: reduce) { .save-btn[aria-pressed="true"] svg { transform: none; } }
