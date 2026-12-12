@@ -46,7 +46,7 @@ function footerHTML() {
             <p class="footer-note">Made by Ahmed Fouad. Film data from OMDb.</p>
         </div>
         <nav class="footer-links" aria-label="Contact">
-            <a href="https://discord.com/invite/@fcahmad" target="_blank" rel="noopener">Discord</a>
+            <a href="https://discord.com/users/737957260638158878" target="_blank" rel="noopener">Discord</a>
             <button type="button" data-private-contact>Telegram</button>
             <button type="button" data-private-contact>Email</button>
         </nav>
