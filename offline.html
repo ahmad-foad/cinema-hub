@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Offline — Movie Night</title>
+    <meta name="theme-color" content="#08090c">
+    <style>
+        html, body { margin: 0; height: 100%; }
+        body {
+            display: grid; place-items: center; padding: 24px; box-sizing: border-box; text-align: center;
+            font-family: system-ui, sans-serif; color: #f3efe7;
+            background: radial-gradient(70% 50% at 80% 0%, rgba(242,180,76,.22), transparent 70%), #08090c;
+        }
+        .dot { width: 22px; height: 22px; margin: 0 auto 28px; border-radius: 50%; background: #f2b44c; box-shadow: 0 0 0 9px rgba(242,180,76,.2), 0 0 50px #f2b44c; }
+        h1 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: clamp(2.4rem, 9vw, 3.4rem); line-height: 1; margin: 0 0 14px; }
+        p { margin: 0 0 28px; color: rgba(243,239,231,.7); }
+        button { font: inherit; font-weight: 600; padding: 14px 26px; border: 0; border-radius: 999px; background: #f2b44c; color: #1d1304; cursor: pointer; }
+        button:active { transform: scale(0.97); }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="dot" aria-hidden="true"></div>
+        <h1>The projector’s off.</h1>
+        <p>You’re offline. Movie Night will be back as soon as you are.</p>
+        <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+</body>
+</html>

@@ -90,6 +90,8 @@ function wirePrivateContacts(root) {
 }
 
 export function mountChrome() {
+    // Installable app + offline page. Skipped on browsers without service workers.
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     const nav = document.getElementById("site-nav");
     if (nav) {
         nav.classList.add("site-nav");
