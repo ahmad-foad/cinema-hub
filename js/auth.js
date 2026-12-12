@@ -5,6 +5,7 @@
     const HISTORY_KEY = "cinemaHub.history";
     const WATCHLIST_KEY = "cinemaHub.watchlist";
     const SESSION_KEY = "cinemaHub.session";
+    const DIARY_KEY = "cinemaHub.diary";
 
     function read(key, fallback) {
         try {
@@ -102,6 +103,40 @@
             all[user.key] = saved ? [String(id), ...list] : list;
             write(WATCHLIST_KEY, all);
             return saved;
+        },
+
+        // Diary: titles you've seen, with 1-5 stars and an optional short note.
+        getDiary() {
+            const user = this.currentUser();
+            const mine = user ? read(DIARY_KEY, {})[user.key] || {} : {};
+            return Object.entries(mine)
+                .map(([id, entry]) => ({ id, ...entry }))
+                .sort((a, b) => new Date(b.at) - new Date(a.at));
+        },
+
+        getEntry(id) {
+            const user = this.currentUser();
+            return user ? read(DIARY_KEY, {})[user.key]?.[String(id)] || null : null;
+        },
+
+        // Returns the saved entry, or null when nobody is signed in.
+        setEntry(id, { rating, note }) {
+            const user = this.currentUser();
+            const stars = Math.round(Number(rating));
+            if (!user || !id || !(stars >= 1 && stars <= 5)) return null;
+            const all = read(DIARY_KEY, {});
+            const entry = { rating: stars, note: String(note || "").trim().slice(0, 140), at: new Date().toISOString() };
+            (all[user.key] ||= {})[String(id)] = entry;
+            write(DIARY_KEY, all);
+            return entry;
+        },
+
+        removeEntry(id) {
+            const user = this.currentUser();
+            if (!user) return;
+            const all = read(DIARY_KEY, {});
+            if (all[user.key]) delete all[user.key][String(id)];
+            write(DIARY_KEY, all);
         },
     };
 })();

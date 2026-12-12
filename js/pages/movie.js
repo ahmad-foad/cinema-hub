@@ -71,6 +71,7 @@ function paint(t) {
     }
 
     wireSave(t.id);
+    wireSeen(t);
     wireShare(t);
 
     const imdb = $("imdb-link");
@@ -242,4 +243,56 @@ async function copyText(text) {
         field.remove();
         return ok;
     }
+}
+
+// Seen it: rate 1-5 stars and keep a short note, Letterboxd-style. Lives in the profile diary.
+function wireSeen(t) {
+    const button = $("seen-btn");
+    const dialog = $("rate-card");
+    if (!button || !dialog || button.dataset.wired) return;
+    button.dataset.wired = "1";
+    const label = button.querySelector("span");
+    const form = $("rate-form");
+    const note = $("rate-note");
+    const save = $("rate-save");
+    const remove = $("rate-remove");
+    const stars = [...form.querySelectorAll('input[name="rating"]')];
+
+    const render = () => {
+        const entry = Auth.getEntry(t.id);
+        button.setAttribute("aria-pressed", String(Boolean(entry)));
+        label.textContent = entry ? `Rated ${"★".repeat(entry.rating)}` : "Seen it";
+        button.setAttribute("aria-label", entry ? `You rated this ${entry.rating} out of 5. Change rating` : "Seen it: rate this");
+    };
+    render();
+    button.hidden = false;
+
+    form.addEventListener("change", () => { save.disabled = !stars.some((s) => s.checked); });
+
+    button.addEventListener("click", () => {
+        if (!Auth.currentUser()) {
+            location.href = `/login.html?next=${encodeURIComponent(location.pathname + location.search)}`;
+            return;
+        }
+        const entry = Auth.getEntry(t.id);
+        $("rate-title").textContent = `How was ${t.title}?`;
+        stars.forEach((s) => { s.checked = entry ? Number(s.value) === entry.rating : false; });
+        note.value = entry?.note || "";
+        save.disabled = !entry;
+        remove.hidden = !entry;
+        dialog.showModal();
+    });
+
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    // Save on submit (not on "close"), so the choice is stored the moment a button is pressed.
+    form.addEventListener("submit", (event) => {
+        const action = event.submitter?.value;
+        if (action === "save") {
+            const picked = stars.find((s) => s.checked);
+            if (picked) Auth.setEntry(t.id, { rating: picked.value, note: note.value });
+        } else if (action === "remove") {
+            Auth.removeEntry(t.id);
+        }
+        render();
+    });
 }

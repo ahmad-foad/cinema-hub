@@ -37,6 +37,27 @@ async function renderSaved() {
 }
 renderSaved();
 
+// Your diary: what you've seen, your stars, and the line you wrote.
+async function renderDiary() {
+    const entries = Auth.getDiary();
+    if (!entries.length) return;
+    $("diary-section").hidden = false;
+    const average = entries.reduce((sum, e) => sum + e.rating, 0) / entries.length;
+    $("diary-avg").textContent = `${entries.length} rated · average ${average.toFixed(1)}★`;
+    const grid = $("diary-grid");
+    grid.innerHTML = skeletonHTML(Math.min(entries.length, 6));
+    const titles = await getTitles(entries.map((e) => e.id));
+    const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
+    grid.innerHTML = titles.map((t) => {
+        const e = byId[t.id];
+        const stars = "★".repeat(e.rating) + "☆".repeat(5 - e.rating);
+        return cardHTML(t, { note: e.note ? `${stars}  “${e.note}”` : stars });
+    }).join("");
+    grid.querySelectorAll(".poster-sub").forEach((sub) => sub.classList.add("diary-note"));
+    bindCards(grid, { ambient: true });
+}
+renderDiary();
+
 async function renderHistory() {
     const grid = $("history-grid");
     // Latest viewing of each title, newest first. Entries from the old site used numeric ids; skip those.
