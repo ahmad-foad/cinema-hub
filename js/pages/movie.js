@@ -78,6 +78,12 @@ function paint(t) {
     imdb.href = `https://www.imdb.com/title/${t.id}/`;
     imdb.hidden = false;
 
+    // Where to watch: JustWatch lists every streaming service that has it.
+    const where = $("where-link");
+    where.href = `https://www.justwatch.com/us/search?q=${encodeURIComponent(t.title)}`;
+    where.setAttribute("aria-label", `Where to watch ${t.title} (opens JustWatch)`);
+    where.hidden = false;
+
     // Poster: keep the small cached one on screen, swap to a sharp one once it has decoded.
     const posterImg = $("film-poster-img");
     if (t.poster) {

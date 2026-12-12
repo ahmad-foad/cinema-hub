@@ -377,3 +377,4 @@ html.lights-down .site-nav { transition: scale 600ms var(--ease-drawer), filter 
 .rate-remove { margin-left: auto; padding: 8px 4px; border: 0; background: none; color: var(--ink-3); font: 500 0.88rem var(--font-ui); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .rate-remove:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .rate-card, .rate-card:not([open]) { transform: none; } }
+.where-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
