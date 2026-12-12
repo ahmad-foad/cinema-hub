@@ -9,6 +9,8 @@
 //
 // Behind it: the API key, request de-duplication, a concurrency cap,
 // a 7-day localStorage cache, and normalisation of OMDb's "N/A" strings.
+// Featured titles come first from data/titles.json (saved by scripts/build-titles.mjs),
+// so browsing the shelves doesn't spend the shared daily OMDb request limit.
 
 const API = "https://www.omdbapi.com/";
 const API_KEY = "41bcba27";
@@ -17,6 +19,17 @@ const CACHE_TTL = 7 * 24 * 60 * 60 * 1000;
 const MAX_PARALLEL = 6;
 
 const inFlight = new Map();
+
+// Loaded once per page; resolves to {} if the file is missing or we're not in a browser.
+let saved;
+function savedTitles() {
+    if (!saved) {
+        saved = typeof location === "undefined"
+            ? Promise.resolve({})
+            : fetch("/data/titles.json").then((r) => (r.ok ? r.json() : {})).then((d) => d.titles || {}).catch(() => ({}));
+    }
+    return saved;
+}
 let active = 0;
 const queue = [];
 
@@ -56,7 +69,7 @@ export function posterAt(url, width) {
     return url.replace(/\._V1_.*\.(jpg|png)$/i, `._V1_SX${width}.$1`);
 }
 
-function normalise(raw) {
+export function normalise(raw) {
     const ratings = Object.fromEntries((raw.Ratings || []).map((r) => [r.Source, r.Value]));
     const poster = clean(raw.Poster);
     return {
@@ -110,11 +123,10 @@ export function getTitle(id) {
     if (cached) return Promise.resolve(cached);
     if (inFlight.has(id)) return inFlight.get(id);
 
-    const promise = schedule(() => request({ i: id, plot: "full" }))
-        .then((raw) => {
-            if (!raw) return null;
-            const title = normalise(raw);
-            writeCache(id, title);
+    const promise = savedTitles()
+        .then((titles) => titles[id] || schedule(() => request({ i: id, plot: "full" })).then((raw) => (raw ? normalise(raw) : null)))
+        .then((title) => {
+            if (title) writeCache(id, title);
             return title;
         })
         .catch(() => null)
