@@ -41,6 +41,10 @@
                 <div class="top-progress-text"><strong id="seen-count">0</strong> of <span id="seen-total">250</span> seen</div>
                 <div class="top-progress-bar" role="progressbar" aria-labelledby="seen-count" aria-valuemin="0" aria-valuemax="250" id="seen-bar"><span></span></div>
                 <p class="top-progress-hint">Rate a film with <em>Seen it</em> and it’s ticked off here.</p>
+                <button class="btn btn-ghost top-share" type="button" id="top-share-btn" hidden>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 13v5.5A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2V13"/></svg>
+                    Share my progress
+                </button>
             </div>
             <p class="top-signin" id="top-signin" hidden><a href="/login.html?next=%2Ftop250.html">Sign in</a> to tick off what you’ve seen and track your progress.</p>
         </header>
@@ -82,6 +86,16 @@
     </main>
 
     <footer id="site-footer"></footer>
+    <dialog class="year-dialog" id="top-dialog" aria-labelledby="top-dialog-title">
+        <h2 class="sr-only" id="top-dialog-title">Your Top 250 card</h2>
+        <div class="year-preview" id="top-preview"><p class="year-loading">Developing your card…</p></div>
+        <div class="year-actions">
+            <button class="btn btn-primary" type="button" id="top-card-share" disabled>Share</button>
+            <a class="btn btn-ghost" id="top-card-download" download="my-top-250.jpg" aria-disabled="true">Download</a>
+            <button class="btn btn-ghost" type="button" id="top-card-close">Close</button>
+        </div>
+    </dialog>
+
     <script type="module" src="./js/pages/top250.js"></script>
 </body>
 </html>

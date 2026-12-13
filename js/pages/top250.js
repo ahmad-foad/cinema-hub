@@ -96,6 +96,7 @@ function render(films) {
         bar.setAttribute("aria-valuenow", String(seen));
         bar.setAttribute("aria-valuemax", String(films.length));
         bar.style.setProperty("--done", `${(seen / films.length) * 100}%`);
+        $("top-share-btn").hidden = seen === 0;
     }
 }
 
@@ -138,6 +139,7 @@ async function start() {
     bindCards(grid, { ambient: true });
     form.addEventListener("change", () => render(films));
     wireSurprise(films);
+    if (user) wireShareCard(films);
     // Arriving from a film page's "#5 in the Top 250" chip: bring that film into view.
     if (arrivedAt) {
         const target = document.querySelector(arrivedAt);
@@ -167,4 +169,45 @@ function wireSurprise(films) {
         const film = pool[Math.floor(Math.random() * pool.length)];
         location.href = `/movie.html?id=${film.id}`;
     });
+}
+
+// Share my progress: draws the card (only when asked, and again if the diary changed since).
+function wireShareCard(films) {
+    const dialog = $("top-dialog");
+    const preview = $("top-preview");
+    const share = $("top-card-share");
+    const download = $("top-card-download");
+    let file = null;
+    let drawnFor = "";
+
+    $("top-share-btn").addEventListener("click", async () => {
+        dialog.showModal();
+        const seen = new Set(Object.keys(diaryById()));
+        const key = [...seen].sort().join();
+        if (file && drawnFor === key) return;
+        preview.innerHTML = `<p class="year-loading">Developing your card…</p>`;
+        const { drawTopCard } = await import("../ui/top-card.js");
+        const blob = await drawTopCard({ name: user.firstName || user.username, films, seen });
+        if (!blob) {
+            preview.innerHTML = `<p class="year-loading">Couldn’t draw the card. Try again in a moment.</p>`;
+            return;
+        }
+        if (download.href) URL.revokeObjectURL(download.href);
+        const url = URL.createObjectURL(blob);
+        file = new File([blob], "my-top-250.jpg", { type: "image/jpeg" });
+        drawnFor = key;
+        preview.innerHTML = `<img src="${url}" alt="Your Top 250 progress card">`;
+        download.href = url;
+        download.removeAttribute("aria-disabled");
+        share.disabled = false;
+        if (!navigator.canShare?.({ files: [file] })) share.hidden = true;
+    });
+
+    share.addEventListener("click", async () => {
+        try {
+            await navigator.share({ files: [file], title: "My Top 250", text: "How much of the Movie Night Top 250 I’ve seen" });
+        } catch { /* closed the sheet */ }
+    });
+    $("top-card-close").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 }

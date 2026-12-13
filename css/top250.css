@@ -140,3 +140,7 @@
 .top-item.is-target .poster-frame { outline: 3px solid var(--amber); outline-offset: 4px; }
 
 .top-filters [hidden], .top-head [hidden] { display: none; }
+
+/* Share my progress */
+.top-share { margin-top: 14px; }
+.top-share svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

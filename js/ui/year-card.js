@@ -3,16 +3,17 @@
 // Interface:
 //   yearSummary(entries, titles, year) -> { year, count, average, hours, genre, top }   (pure)
 //   drawYearCard({ name, summary })     -> Promise<Blob>  (JPEG)
+//   Also shared with the other share cards: drawBackdrop, loadImage, roundRect, fitText, the size and palette.
 
 import { posterAt } from "../omdb.js";
 
-const W = 1080;
-const H = 1350;
-const AMBER = "#f2b44c";
-const INK = "#f3efe7";
-const INK_2 = "rgba(243,239,231,0.68)";
-const SERIF = '"Instrument Serif", Georgia, serif';
-const SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
+export const W = 1080;
+export const H = 1350;
+export const AMBER = "#f2b44c";
+export const INK = "#f3efe7";
+export const INK_2 = "rgba(243,239,231,0.68)";
+export const SERIF = '"Instrument Serif", Georgia, serif';
+export const SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
 
 // Entries from this year; if none yet, everything you've rated.
 export function yearSummary(entries, titles, year = new Date().getFullYear()) {
@@ -35,7 +36,7 @@ export function yearSummary(entries, titles, year = new Date().getFullYear()) {
     return { year, count: rated.length, average, hours: Math.round(minutes / 60), genre, top };
 }
 
-function loadImage(src) {
+export function loadImage(src) {
     return new Promise((resolve) => {
         if (!src) return resolve(null);
         const img = new Image();
@@ -46,28 +47,20 @@ function loadImage(src) {
     });
 }
 
-function roundRect(ctx, x, y, w, h, r) {
+export function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
     ctx.roundRect(x, y, w, h, r);
 }
 
-function fitText(ctx, text, maxWidth) {
+export function fitText(ctx, text, maxWidth) {
     if (ctx.measureText(text).width <= maxWidth) return text;
     let t = text;
     while (t.length > 1 && ctx.measureText(`${t}…`).width > maxWidth) t = t.slice(0, -1);
     return `${t.trimEnd()}…`;
 }
 
-export async function drawYearCard({ name, summary }) {
-    await Promise.all([
-        document.fonts?.load(`110px ${SERIF}`),
-        document.fonts?.load(`italic 110px ${SERIF}`),
-    ]).catch(() => {});
-    const posters = await Promise.all(summary.top.map(({ title }) => loadImage(posterAt(title.poster, 400))));
-
-    const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
-    const ctx = canvas.getContext("2d");
-
+// Shared by every share card: the dark room, the projector glow and the Movie Night mark.
+export function drawBackdrop(ctx) {
     // Room: near-black with a warm projector glow.
     ctx.fillStyle = "#08090c";
     ctx.fillRect(0, 0, W, H);
@@ -92,6 +85,19 @@ export async function drawYearCard({ name, summary }) {
     ctx.font = `italic 44px ${SERIF}`;
     ctx.fillStyle = AMBER;
     ctx.fillText("Night", 120 + ctx.measureText("Movie ").width + 4, 102);
+}
+
+export async function drawYearCard({ name, summary }) {
+    await Promise.all([
+        document.fonts?.load(`110px ${SERIF}`),
+        document.fonts?.load(`italic 110px ${SERIF}`),
+    ]).catch(() => {});
+    const posters = await Promise.all(summary.top.map(({ title }) => loadImage(posterAt(title.poster, 400))));
+
+    const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+    const ctx = canvas.getContext("2d");
+
+    drawBackdrop(ctx);
 
     // Headline.
     ctx.textBaseline = "alphabetic";
