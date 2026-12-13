@@ -3,6 +3,7 @@
 
 import { cardHTML, bindCards, escape } from "../ui/cards.js";
 import { mountChrome } from "../ui/chrome.js";
+import { enhanceSelect } from "../ui/select.js";
 
 mountChrome();
 
@@ -86,6 +87,7 @@ function render(films) {
     const narrowed = filters.decade || filters.genre || filters.hideSeen;
     $("top-count").textContent = narrowed ? `${shown.length} ${shown.length === 1 ? "film" : "films"}` : "";
     writeUrl(filters);
+    updateCounts(films, filters, diary);
 
     // Progress: how much of the whole list is in your diary.
     if (user) {
@@ -117,6 +119,17 @@ function fillOptions(films) {
     }
 }
 
+// Each choice shows how many films it would give, given the other filters ("Horror 6" within the 1980s).
+const menus = [];
+function updateCounts(films, filters, diary) {
+    const pool = films.filter((f) => !filters.hideSeen || !diary[f.id]);
+    const inDecade = (f, d) => !d || decadeOf(f) === d;
+    const inGenre = (f, g) => !g || f.genres.includes(g);
+    for (const o of $("f-decade").options) o.dataset.count = pool.filter((f) => inDecade(f, o.value) && inGenre(f, filters.genre)).length;
+    for (const o of $("f-genre").options) o.dataset.count = pool.filter((f) => inGenre(f, o.value) && inDecade(f, filters.decade)).length;
+    menus.forEach((m) => m.refresh());
+}
+
 async function start() {
     let films = [];
     try {
@@ -135,6 +148,12 @@ async function start() {
     }
 
     fillOptions(films);
+    menus.push(
+        enhanceSelect($("f-decade")),
+        enhanceSelect($("f-genre"), { columns: 2 }),
+        enhanceSelect($("f-sort")),
+    );
+    $("f-sort").dataset.neutral = "all"; // any sort is fine; it doesn't narrow the list
     render(films);
     bindCards(grid, { ambient: true });
     form.addEventListener("change", () => render(films));
