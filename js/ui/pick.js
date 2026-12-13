@@ -1,10 +1,11 @@
-// "Pick for me": two quick questions, then one title from the curated shelves.
+// "Pick for me": two quick questions, then one title from the curated shelves and the Top 250.
 //
 // Interface:
 //   mountPick(trigger)   opens the picker when `trigger` is clicked. Builds its own <dialog>.
 //
-// Behind it: the question flow, matching answers to shelves and runtimes, a fallback when
-// nothing matches exactly, never picking the same title twice in a row, and the reveal.
+// Behind it: the question flow, matching answers to shelves, genres and runtimes, skipping what's
+// already in your diary, a fallback when nothing matches exactly,
+// no repeats among the last few picks, a line on why it was picked, and the reveal.
 
 import { getTitles, posterAt } from "../omdb.js";
 import { shelves } from "../catalog.js";
@@ -17,31 +18,56 @@ const TIMES = [
     { id: "episode", label: "Just an episode", fits: (t) => t.type === "series" },
 ];
 
+// Each mood matches a curated shelf (if any) and a set of genres (for the Top 250 and series).
 const MOODS = [
-    { id: "dread", label: "On edge", hint: "Horror" },
-    { id: "worlds", label: "Somewhere else", hint: "Sci-fi & fantasy" },
-    { id: "crime", label: "Something dark", hint: "Crime" },
-    { id: "western", label: "A slow showdown", hint: "Westerns" },
+    { id: "dread", label: "On edge", hint: "Horror & thrillers", shelf: "dread", genres: ["Horror", "Thriller"] },
+    { id: "worlds", label: "Somewhere else", hint: "Sci-fi & fantasy", shelf: "worlds", genres: ["Sci-Fi", "Fantasy"] },
+    { id: "crime", label: "Something dark", hint: "Crime", shelf: "crime", genres: ["Crime"] },
+    { id: "laugh", label: "Make me laugh", hint: "Comedy", genres: ["Comedy"] },
+    { id: "warm", label: "Something warm", hint: "Animation, family & romance", genres: ["Animation", "Family", "Romance"] },
+    { id: "epic", label: "Something epic", hint: "War, history & adventure", genres: ["War", "History", "Adventure"] },
+    { id: "western", label: "A slow showdown", hint: "Westerns", shelf: "western", genres: ["Western"] },
+    { id: "any", label: "Surprise me", hint: "Anything good" },
 ];
 
 const minutes = (t) => parseInt(t.runtime, 10) || 999;
 const shelfIds = (id) => shelves.find((s) => s.id === id)?.ids || [];
 
 // Pure: given every candidate title and the answers, return the pool to pick from.
-export function candidates(titles, timeId, moodId) {
+// `seen` is a Set of ids already in your diary; they're left out unless nothing else fits.
+export function candidates(titles, timeId, moodId, seen = new Set()) {
     const time = TIMES.find((t) => t.id === timeId);
-    const moodPool = new Set(shelfIds(moodId));
-    const inMood = titles.filter((t) => moodPool.has(t.id));
+    const mood = MOODS.find((m) => m.id === moodId) || MOODS[MOODS.length - 1];
+    const shelf = new Set(mood.shelf ? shelfIds(mood.shelf) : []);
+    const inMood = mood.id === "any"
+        ? titles
+        : titles.filter((t) => shelf.has(t.id) || t.genres?.some((g) => mood.genres?.includes(g)));
+    const unseen = (list) => {
+        const fresh = list.filter((t) => !seen.has(t.id));
+        return fresh.length ? fresh : list;
+    };
+
     const exact = inMood.filter(time.fits);
-    if (exact.length) return { pool: exact, exact: true };
-    // Most series aren't on a mood shelf, so any series from the series shelf will do.
+    if (exact.length) return { pool: unseen(exact), exact: true };
+    // Few series carry a mood's genres, so any series from the series shelf will do.
     if (timeId === "episode") {
         const series = new Set(shelfIds("series"));
         const pool = titles.filter((t) => series.has(t.id) && time.fits(t));
-        if (pool.length) return { pool, exact: true };
+        if (pool.length) return { pool: unseen(pool), exact: true };
     }
+    // Closest match: the right mood and kind, just longer than asked; then the right kind in any mood.
+    const isKind = (t) => (timeId === "episode" ? t.type === "series" : t.type === "movie");
+    const moodAndKind = inMood.filter(isKind);
+    if (moodAndKind.length) return { pool: unseen(moodAndKind), exact: false };
     const sameKind = titles.filter(time.fits);
-    return { pool: sameKind.length ? sameKind : inMood, exact: false };
+    return { pool: unseen(sameKind.length ? sameKind : inMood), exact: false };
+}
+
+// One short line on why this title came up.
+function reasonFor(t) {
+    if (t.topRank) return `#${t.topRank} in the Movie Night Top 250`;
+    const shelf = shelves.find((s) => s.ids.includes(t.id));
+    return shelf ? `From our “${shelf.title}” shelf` : "";
 }
 
 const choiceHTML = (items, name) =>
@@ -69,18 +95,27 @@ function dialogHTML() {
     <section class="pick-step pick-result" data-step="result" hidden aria-live="polite"></section>`;
 }
 
-function resultHTML(t, exact) {
+function resultHTML(t, exact, skipped = 0) {
+    const skippedNote = skipped
+        ? `<p class="pick-skipped">Skipped ${skipped} ${skipped === 1 ? "title" : "titles"} already in your diary.</p>`
+        : "";
     const facts = [t.year, t.type === "series" ? (t.seasons ? `${t.seasons} seasons` : "Series") : t.runtime, t.genres.slice(0, 2).join(" / ")]
         .filter(Boolean).join(" · ");
     return `
         <p class="eyebrow">${exact ? "Tonight, watch" : "Closest match tonight"}</p>
         <img class="pick-poster" src="${escape(posterAt(t.poster, 600) || "")}" alt="">
         <h2 class="pick-title display">${escape(t.title)}</h2>
-        <p class="pick-facts">${escape(facts)}${t.ratings.imdb ? ` · <span class="nowrap">★ ${t.ratings.imdb}</span>` : ""}</p>
+        <p class="pick-facts">${escape(facts)}${t.ratings?.imdb ? ` · <span class="nowrap">★ ${t.ratings.imdb}</span>` : ""}</p>
+        ${reasonFor(t) ? `<p class="pick-reason">${escape(reasonFor(t))}</p>` : ""}
         <div class="pick-actions">
             <a class="btn btn-primary" href="${detailsUrl(t.id)}">Trailer &amp; details</a>
-            <button type="button" class="btn btn-ghost" data-again>Pick again</button>
+            <button type="button" class="btn btn-ghost pick-save" data-save aria-pressed="${Boolean(window.Auth?.isSaved(t.id))}">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>
+                <span>${window.Auth?.isSaved(t.id) ? "Saved" : "Save"}</span>
+            </button>
+            <button type="button" class="btn btn-ghost" data-again>Not tonight</button>
         </div>
+        ${skippedNote}
         <button type="button" class="pick-back" data-restart>Change answers</button>`;
 }
 
@@ -95,9 +130,25 @@ export function mountPick(trigger) {
     const steps = Object.fromEntries([...dialog.querySelectorAll("[data-step]")].map((el) => [el.dataset.step, el]));
     const answers = { time: null, mood: null };
     let lastId = null;
+    const recent = [];
     let titlesPromise;
+    // The curated shelves (full data), plus the Top 250 (light data, enough to pick and show a poster).
     const allTitles = () =>
-        (titlesPromise ||= getTitles([...new Set(shelves.flatMap((s) => s.ids))]));
+        (titlesPromise ||= Promise.all([
+            getTitles([...new Set(shelves.flatMap((s) => s.ids))]),
+            fetch("/data/top250.json").then((r) => r.json()).then((d) => d.films || []).catch(() => []),
+        ]).then(([curated, top]) => {
+            const rankOf = Object.fromEntries(top.map((f) => [f.id, f.rank]));
+            const byId = new Map(curated.map((t) => [t.id, { ...t, topRank: rankOf[t.id] }]));
+            for (const f of top) {
+                if (byId.has(f.id)) continue;
+                byId.set(f.id, {
+                    id: f.id, title: f.title, year: f.year, type: "movie", runtime: f.runtime,
+                    genres: f.genres, poster: f.poster, ratings: { imdb: f.rating }, topRank: f.rank,
+                });
+            }
+            return [...byId.values()];
+        }));
 
     function show(name) {
         for (const [key, el] of Object.entries(steps)) el.hidden = key !== name;
@@ -105,12 +156,20 @@ export function mountPick(trigger) {
     }
 
     async function reveal() {
-        const { pool, exact } = candidates(await allTitles(), answers.time, answers.mood);
-        const choices = pool.length > 1 ? pool.filter((t) => t.id !== lastId) : pool;
+        const titles = await allTitles();
+        const seen = new Set((window.Auth?.getDiary() || []).map((e) => e.id));
+        const { pool, exact } = candidates(titles, answers.time, answers.mood, seen);
+        // Don't repeat any of the last few picks (as many as the pool allows).
+        const avoid = new Set(recent.slice(-Math.min(5, pool.length - 1)));
+        const choices = pool.length > 1 ? pool.filter((t) => !avoid.has(t.id)) : pool;
         const pick = choices[Math.floor(Math.random() * choices.length)];
         if (!pick) return;
         lastId = pick.id;
-        steps.result.innerHTML = resultHTML(pick, exact);
+        recent.push(pick.id);
+        // How many in-mood titles we passed over because you've seen them.
+        const all = candidates(titles, answers.time, answers.mood).pool;
+        const skipped = pool.every((t) => !seen.has(t.id)) ? all.filter((t) => seen.has(t.id)).length : 0;
+        steps.result.innerHTML = resultHTML(pick, exact, skipped);
         steps.result.classList.remove("is-lit");
         show("result");
         const poster = steps.result.querySelector(".pick-poster");
@@ -131,6 +190,15 @@ export function mountPick(trigger) {
         else if (el.dataset.mood) { answers.mood = el.dataset.mood; reveal(); }
         else if (el.matches("[data-back]")) show("time");
         else if (el.matches("[data-again]")) reveal();
+        else if (el.matches("[data-save]")) {
+            const saved = window.Auth?.toggleWatchlist(lastId);
+            if (saved === null || saved === undefined) {
+                location.href = `/login.html?next=${encodeURIComponent(location.pathname)}`;
+                return;
+            }
+            el.setAttribute("aria-pressed", String(saved));
+            el.querySelector("span").textContent = saved ? "Saved" : "Save";
+        }
         else if (el.matches("[data-restart]")) show("time");
     });
 
