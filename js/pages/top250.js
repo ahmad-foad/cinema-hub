@@ -10,6 +10,8 @@ const $ = (id) => document.getElementById(id);
 const grid = $("top-grid");
 const form = $("top-filters");
 const user = window.Auth?.currentUser();
+// Read before the filters rewrite the address: "#rank-5" means "show me number 5".
+const arrivedAt = /^#rank-\d+$/.test(location.hash) ? location.hash : "";
 
 // Older than this all count as "Classics".
 const CLASSIC_BEFORE = 1960;
@@ -45,7 +47,7 @@ function cardFor(film, diary, saved) {
         !entry && saved.has(film.id) ? `<span class="top-badge is-saved" title="On your list" aria-label="Saved">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg></span>` : "",
     ].join("");
-    return `<li class="top-item${entry ? " is-seen" : ""}">${html.replace('<span class="poster-frame">', `<span class="poster-frame">${badges}`)}</li>`;
+    return `<li class="top-item${entry ? " is-seen" : ""}" id="rank-${film.rank}">${html.replace('<span class="poster-frame">', `<span class="poster-frame">${badges}`)}</li>`;
 }
 
 function readFilters() {
@@ -135,9 +137,34 @@ async function start() {
     render(films);
     bindCards(grid, { ambient: true });
     form.addEventListener("change", () => render(films));
+    wireSurprise(films);
+    // Arriving from a film page's "#5 in the Top 250" chip: bring that film into view.
+    if (arrivedAt) {
+        const target = document.querySelector(arrivedAt);
+        target?.scrollIntoView({ block: "center" });
+        target?.classList.add("is-target");
+    }
     form.addEventListener("submit", (event) => event.preventDefault());
     // Back from a film page where you rated it: refresh the ticks.
     addEventListener("pageshow", (event) => { if (event.persisted) render(films); });
 }
 
 start();
+
+// Surprise me: a random film from what the filters show, skipping anything already in your diary.
+function wireSurprise(films) {
+    $("surprise-btn").addEventListener("click", () => {
+        const filters = readFilters();
+        const diary = diaryById();
+        const pool = films
+            .filter((f) => !filters.decade || decadeOf(f) === filters.decade)
+            .filter((f) => !filters.genre || f.genres.includes(filters.genre))
+            .filter((f) => !diary[f.id]);
+        if (!pool.length) {
+            $("top-count").textContent = "You’ve seen every film here. Impressive.";
+            return;
+        }
+        const film = pool[Math.floor(Math.random() * pool.length)];
+        location.href = `/movie.html?id=${film.id}`;
+    });
+}

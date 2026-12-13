@@ -378,3 +378,15 @@ html.lights-down .site-nav { transition: scale 600ms var(--ease-drawer), filter 
 .rate-remove:hover { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .rate-card, .rate-card:not([open]) { transform: none; } }
 .where-btn svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Top 250 rank chip, beside the genres */
+.film-genres .top-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    font: 600 0.82rem/1.2 var(--font-ui);
+    color: var(--amber-ink);
+    background: var(--amber);
+    box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--amber) 80%, transparent);
+    transition: transform 160ms var(--ease-out);
+}
+.film-genres .top-chip:active { transform: scale(0.97); }

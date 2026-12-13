@@ -61,6 +61,7 @@ function paint(t) {
     title.textContent = t.title;
     title.dataset.length = t.title.length > 30 ? "long" : t.title.length > 16 ? "medium" : "short";
     $("film-genres").innerHTML = t.genres.map((g) => `<span>${escape(g)}</span>`).join("");
+    showTopRank(t.id);
     $("film-plot").textContent = t.plot || "No synopsis yet.";
     $("film-scores").innerHTML = scoresHTML(t);
     $("film-credits").innerHTML = creditsHTML(t);
@@ -301,4 +302,16 @@ function wireSeen(t) {
         }
         render();
     });
+}
+
+// "#5 in the Top 250": a chip next to the genres when this film is on the list.
+async function showTopRank(id) {
+    try {
+        const films = (await fetch("/data/top250.json").then((r) => r.json())).films || [];
+        const film = films.find((f) => f.id === id);
+        const genres = $("film-genres");
+        if (!film || genres.querySelector(".top-chip")) return;
+        genres.insertAdjacentHTML("afterbegin",
+            `<a class="top-chip" href="/top250.html#rank-${film.rank}" aria-label="Number ${film.rank} in the Movie Night Top 250">★ #${film.rank} in the Top 250</a>`);
+    } catch { /* the list is a bonus; the page works without it */ }
 }

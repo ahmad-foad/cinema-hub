@@ -27,7 +27,7 @@
 }
 .top-progress-hint { margin: 10px 0 0; font-size: 0.84rem; color: var(--ink-3); }
 .top-signin { margin: 26px 0 0; color: var(--ink-2); }
-.top-signin a { color: var(--amber); text-underline-offset: 3px; }
+.top-signin a { color: var(--amber); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Filters: a quiet glass bar that sticks under the nav while you scroll the list. */
 .top-filters {
@@ -66,7 +66,10 @@
 
 .top-toggle { display: inline-flex; align-items: center; gap: 10px; padding: 10px 4px; cursor: pointer; font: 500 0.92rem/1 var(--font-ui); color: var(--ink-2); }
 .top-toggle input { width: 18px; height: 18px; accent-color: var(--amber); cursor: pointer; }
-.top-count { margin: 0 0 0 auto; padding-bottom: 11px; font: 500 0.86rem/1 var(--font-ui); color: var(--ink-3); }
+.top-surprise { margin-left: auto; }
+.top-surprise svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.top-surprise svg circle { fill: currentColor; stroke: none; }
+.top-count { margin: 0; padding-bottom: 11px; font: 500 0.86rem/1 var(--font-ui); color: var(--ink-3); }
 
 /* The list */
 .top-grid {
@@ -127,7 +130,13 @@
     .top-field { flex: 1 1 calc(50% - 10px); }
     .top-field select { min-width: 0; width: 100%; }
     .top-count { margin: 0; padding: 0; flex-basis: 100%; }
+    .top-surprise { margin-left: 0; flex: 1 1 100%; justify-content: center; }
     .top-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .top-progress-bar span { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .top-filters { background: var(--surface); backdrop-filter: none; } }
+
+/* Arrived here from a film page's rank chip */
+.top-item.is-target .poster-frame { outline: 3px solid var(--amber); outline-offset: 4px; }
+
+.top-filters [hidden], .top-head [hidden] { display: none; }
