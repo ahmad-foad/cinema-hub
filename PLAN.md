@@ -77,6 +77,7 @@ fire. It now saves the moment you press Save.
 | Film pages: "More from <director>" and "Also in the Top 250"; no more random "If you liked this" | Live | d6da0cc |
 | Pick for me: "Only from my list", and never a seen film while an unseen one fits | Live | 2165c31 |
 | Profile: "Your taste" (top genres, decade, director, you vs IMDb) | Live | 2a067af |
+| Cast row on film pages, and a page for every actor and director (photo, life dates, biography, Known for, full filmography with your ratings and Top 250 ranks) | Live | see git log |
 
 **Notes:**
 - The Top 250 is re-ranked every Monday (GitHub Action "Refresh Top 250"), about 300 OMDb requests. If OMDb's
@@ -84,7 +85,7 @@ fire. It now saves the moment you press Save.
 - Each Top 250 film has a saved copy in data/films/, so opening those films never uses OMDb.
 - Lighthouse on the Top 250 page (local, simulated slow phone): performance 89, layout shift 0, best practices 100, SEO 100.
 
-**Ideas for next time** (these need your decisions: who can see what):
+**Saved for later** (13 Dec: you asked to keep these for later; each needs your decisions on who can see what):
 - Lists you can make and share ("My favourite horror", etc.).
 - Follow a friend and see their diary.
 - A watch-party vote: send friends 3 films, they vote, the winner is tonight's film.

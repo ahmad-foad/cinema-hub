@@ -11,6 +11,7 @@
 - **Shelves by mood:** "Lights off", "Other worlds", "Crime & consequence" and more, instead of plain genre lists.
 - **Pick for me:** answer two questions (how much time, what mood) and get one title, revealed with its poster lit up.
 - **Every rating at a glance:** IMDb, Rotten Tomatoes and Metacritic on each title.
+- **Cast and people pages:** the full billed cast with photos and characters; every actor and director has a page with their biography, life dates, best-known work and full filmography (from Wikipedia and Wikidata). Anyone without a Wikipedia article still gets a short biography written from their credits.
 - **Lights-down trailers:** the page dims around the trailer like a cinema.
 - **Accounts, watch history and a watchlist:** save titles for later; "Your list" appears first on the home page.
 - **Search anywhere:** press `/` or `Ctrl/Cmd + K`.

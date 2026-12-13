@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Movie Night</title>
+    <meta name="description" content="Biography, photos and every film and series, on Movie Night.">
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Movie Night">
+    <meta property="og:title" content="Movie Night — films worth your evening">
+    <meta property="og:description" content="Biography, photos and every film and series, on Movie Night.">
+    <meta property="og:image" content="https://cinema-hub-beta.vercel.app/images/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#08090c">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Movie Night">
+    <link rel="icon" href="./images/discord.svg">
+    <script src="./js/theme.js"></script>
+    <script src="./js/auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://www.wikidata.org" crossorigin>
+    <link rel="preconnect" href="https://upload.wikimedia.org" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/movie.css">
+    <link rel="stylesheet" href="./css/person.css">
+</head>
+<body>
+    <div class="ambient" aria-hidden="true"></div>
+    <header id="site-nav"></header>
+
+    <main class="film person" id="person">
+        <a class="back-link" href="/" id="back-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>
+            Back
+        </a>
+
+        <div class="person-grid">
+            <figure class="person-photo" id="person-photo">
+                <span class="person-initials" id="person-initials" aria-hidden="true"></span>
+            </figure>
+
+            <div class="person-info" id="person-info">
+                <p class="eyebrow" id="person-eyebrow">&nbsp;</p>
+                <h1 class="display person-name" id="person-name">&nbsp;</h1>
+                <p class="person-tagline" id="person-tagline"></p>
+                <dl class="person-facts" id="person-facts"></dl>
+                <p class="person-stats" id="person-stats" hidden></p>
+            </div>
+        </div>
+
+        <section class="person-bio" id="person-bio" aria-labelledby="bio-title" hidden>
+            <h2 class="display person-section-title" id="bio-title">Biography</h2>
+            <div class="person-bio-text" id="bio-text"></div>
+            <button class="person-more" type="button" id="bio-more" aria-expanded="false" hidden>Read more</button>
+            <p class="person-source" id="bio-source"></p>
+        </section>
+
+        <div id="known-for"></div>
+
+        <section class="person-works" id="person-works" aria-labelledby="works-title">
+            <header class="person-works-head">
+                <h2 class="display person-section-title" id="works-title">Filmography</h2>
+                <div class="person-filter" id="works-filter" role="group" aria-label="Show" hidden></div>
+            </header>
+            <ol class="works-list" id="works-list" aria-busy="true">
+                <li class="works-skeleton"></li><li class="works-skeleton"></li><li class="works-skeleton"></li>
+                <li class="works-skeleton"></li><li class="works-skeleton"></li>
+            </ol>
+            <button class="btn btn-ghost works-all" type="button" id="works-all" hidden></button>
+        </section>
+
+        <p class="person-credit">Biographies from <a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>
+            and credits from <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>, shared under
+            <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>.</p>
+    </main>
+
+    <footer id="site-footer"></footer>
+
+    <script type="module" src="./js/pages/person.js"></script>
+</body>
+</html>

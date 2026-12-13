@@ -7,12 +7,14 @@ import { shelfHTML, mountShelf } from "../ui/shelf.js";
 import { scoresHTML } from "../ui/scores.js";
 import { mountChrome } from "../ui/chrome.js";
 import { spring } from "../motion.js";
+import { mountCast } from "../ui/cast.js";
+import { imdbOf } from "../people.js";
 
 mountChrome();
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const id = resolveId(params.get("id"), params.get("type"));
+let id = resolveId(params.get("id"), params.get("type"));
 
 // Old links (movie.html?id=17&type=movie) quietly become the new form.
 if (id && id !== params.get("id")) history.replaceState(null, "", `movie.html?id=${id}`);
@@ -39,8 +41,10 @@ function creditsHTML(t) {
         ["Written by", t.type === "series" ? [] : t.writers.slice(0, 3)],
         ["Starring", t.actors],
     ].filter(([, names]) => names.length);
+    // Every name opens their own page (found through this film's credits, so namesakes don't mix).
+    const link = (name) => `<a class="credit-link" href="person.html?name=${encodeURIComponent(name)}&film=${encodeURIComponent(t.id)}">${escape(name)}</a>`;
     return rows.map(([label, names]) => `
-        <div><dt>${label}</dt><dd>${names.map(escape).join("<br>")}</dd></div>`).join("");
+        <div><dt>${label}</dt><dd>${names.map(link).join("<br>")}</dd></div>`).join("");
 }
 
 function ticketHTML(t) {
@@ -175,6 +179,11 @@ function notFound() {
 }
 
 async function start() {
+    // Links from a person page can name a title by its Wikidata id; swap it for the IMDb one.
+    if (!id && /^Q\d+$/.test(params.get("wd") || "")) {
+        id = await imdbOf(params.get("wd"));
+        if (id) history.replaceState(null, "", `movie.html?id=${id}`);
+    }
     if (!id) return notFound();
     const t = await getTitle(id);
     if (!t) return notFound();
@@ -182,6 +191,7 @@ async function start() {
     paint(t);
     tiltPoster();
     window.Auth?.addHistory(t.type, t.id);
+    mountCast($("cast-slot"), t);
 
     const related = relatedIds(t.id);
     if (related.length) {
