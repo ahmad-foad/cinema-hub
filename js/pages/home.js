@@ -135,12 +135,26 @@ function doubleBillHTML() {
     </section>`;
 }
 
+// An invitation to the Top 250 (the nav link is hidden on phones, so this is the way in there).
+function topPromoHTML() {
+    return `
+    <a class="top-promo" href="/top250.html">
+        <span class="top-promo-num" aria-hidden="true">250</span>
+        <span class="top-promo-copy">
+            <span class="eyebrow">The all-time list</span>
+            <span class="display top-promo-title">The Top 250</span>
+            <span class="top-promo-note">The best-loved films ever made. How many have you seen?</span>
+        </span>
+        <span class="top-promo-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></span>
+    </a>`;
+}
+
 function startShelves() {
     const [first, second, ...rest] = shelves;
     const saved = window.Auth?.getWatchlist() || [];
     const yourList = saved.length ? { id: "your-list", title: "Your list", note: "Saved for later", ids: saved } : null;
     const personal = [yourList, becauseYouSaved(saved), recentlyViewed()].filter(Boolean);
-    browse.innerHTML = [...personal.map(shelfHTML), shelfHTML(first), shelfHTML(second), doubleBillHTML(), ...rest.map(shelfHTML)]
+    browse.innerHTML = [...personal.map(shelfHTML), shelfHTML(first), shelfHTML(second), doubleBillHTML(), topPromoHTML(), ...rest.map(shelfHTML)]
         .join("");
     bindCards(browse, { ambient: true });
     for (const shelf of personal) mountShelf($(shelf.id), shelf.ids);

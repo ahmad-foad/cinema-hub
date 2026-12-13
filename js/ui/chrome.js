@@ -26,6 +26,7 @@ function navHTML() {
         <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span><span>Movie</span> <em>Night</em></a>
         <nav class="nav-links" aria-label="Main">
             ${link("/", "Tonight")}
+            ${link("/top250.html", "Top 250")}
             ${link("/about-us.html", "About")}
         </nav>
         <div class="nav-actions">

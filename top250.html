@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Top 250 — Movie Night</title>
+    <meta name="description" content="The 250 best-loved films, ranked from millions of ratings. Filter by decade and genre, and track how many you’ve seen.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Movie Night">
+    <meta property="og:title" content="Top 250 — Movie Night">
+    <meta property="og:description" content="The 250 best-loved films, ranked from millions of ratings. Track how many you’ve seen.">
+    <meta property="og:image" content="https://cinema-hub-beta.vercel.app/images/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://cinema-hub-beta.vercel.app/top250.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#08090c">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Movie Night">
+    <link rel="icon" href="./images/discord.svg">
+    <script src="./js/theme.js"></script>
+    <script src="./js/auth.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/pages.css">
+    <link rel="stylesheet" href="./css/top250.css">
+</head>
+<body>
+    <div class="ambient" aria-hidden="true"></div>
+    <header id="site-nav"></header>
+
+    <main class="page top">
+        <header class="top-head">
+            <p class="eyebrow">The all-time list</p>
+            <h1 class="display top-title">Top <em>250</em></h1>
+            <p class="top-lede">The best-loved films ever made, ranked from millions of IMDb ratings. Votes count as much as stars, so a cult favourite with a handful of fans can’t jump the queue.</p>
+            <div class="top-progress" id="top-progress" hidden>
+                <div class="top-progress-text"><strong id="seen-count">0</strong> of <span id="seen-total">250</span> seen</div>
+                <div class="top-progress-bar" role="progressbar" aria-labelledby="seen-count" aria-valuemin="0" aria-valuemax="250" id="seen-bar"><span></span></div>
+                <p class="top-progress-hint">Rate a film with <em>Seen it</em> and it’s ticked off here.</p>
+            </div>
+            <p class="top-signin" id="top-signin" hidden><a href="/login.html?next=%2Ftop250.html">Sign in</a> to tick off what you’ve seen and track your progress.</p>
+        </header>
+
+        <form class="top-filters" id="top-filters" aria-label="Filter the list">
+            <label class="top-field">
+                <span>Decade</span>
+                <select name="decade" id="f-decade"><option value="">All years</option></select>
+            </label>
+            <label class="top-field">
+                <span>Genre</span>
+                <select name="genre" id="f-genre"><option value="">All genres</option></select>
+            </label>
+            <label class="top-field">
+                <span>Sort</span>
+                <select name="sort" id="f-sort">
+                    <option value="rank">By rank</option>
+                    <option value="new">Newest first</option>
+                    <option value="old">Oldest first</option>
+                    <option value="rating">Highest IMDb rating</option>
+                </select>
+            </label>
+            <label class="top-toggle" id="hide-seen-wrap" hidden>
+                <input type="checkbox" name="hideSeen" id="f-hide-seen">
+                <span>Hide what I’ve seen</span>
+            </label>
+            <p class="top-count" id="top-count" aria-live="polite"></p>
+        </form>
+
+        <ol class="top-grid" id="top-grid" aria-label="Top 250 films"></ol>
+        <div class="top-empty" id="top-empty" hidden>
+            <p class="display">Nothing left here.</p>
+            <p>Every film that matches these filters is already in your diary. Try another decade or genre.</p>
+        </div>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/top250.js"></script>
+</body>
+</html>

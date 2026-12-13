@@ -1,0 +1,25 @@
+# Re-ranks the Top 250 (data/top250.json) once a week with fresh IMDb ratings and vote counts.
+# Weekly rather than nightly: it uses ~250 OMDb requests, and the free key's daily limit is shared with the site.
+name: Refresh Top 250
+on:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-top250.mjs
+      - name: Commit if anything changed
+        run: |
+          git add -A data/top250.json data/films scripts/top-ids.json; git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh Top 250"
+          git push

@@ -9,8 +9,8 @@
 //
 // Behind it: the API key, request de-duplication, a concurrency cap,
 // a 7-day localStorage cache, and normalisation of OMDb's "N/A" strings.
-// Featured titles come first from data/titles.json (saved by scripts/build-titles.mjs),
-// so browsing the shelves doesn't spend the shared daily OMDb request limit.
+// Featured titles come first from data/titles.json (saved by scripts/build-titles.mjs), and Top 250 films
+// from data/films/<id>.json, so browsing doesn't spend the shared daily OMDb request limit.
 
 const API = "https://www.omdbapi.com/";
 const API_KEY = "41bcba27";
@@ -30,6 +30,12 @@ function savedTitles() {
     }
     return saved;
 }
+// Top 250 films each have a saved copy too (data/films/<id>.json, written by scripts/build-top250.mjs).
+function savedFilm(id) {
+    if (typeof location === "undefined" || !/^tt\d+$/.test(id)) return Promise.resolve(null);
+    return fetch(`/data/films/${id}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+}
+
 let active = 0;
 const queue = [];
 
@@ -124,7 +130,8 @@ export function getTitle(id) {
     if (inFlight.has(id)) return inFlight.get(id);
 
     const promise = savedTitles()
-        .then((titles) => titles[id] || schedule(() => request({ i: id, plot: "full" })).then((raw) => (raw ? normalise(raw) : null)))
+        .then((titles) => titles[id] || savedFilm(id))
+        .then((title) => title || schedule(() => request({ i: id, plot: "full" })).then((raw) => (raw ? normalise(raw) : null)))
         .then((title) => {
             if (title) writeCache(id, title);
             return title;
