@@ -64,13 +64,22 @@ function paintHead(p) {
 
     const frame = $("person-photo");
     if (p.photo) {
-        const img = new Image();
-        img.alt = `Portrait of ${p.name}`;
-        img.decoding = "async";
-        img.src = photoAt(p.photo, 500);
-        img.addEventListener("load", () => frame.classList.add("has-photo"), { once: true });
-        img.addEventListener("error", () => img.remove(), { once: true });
-        frame.append(img);
+        const handed = frame.querySelector("img");
+        if (handed) {
+            // The cast card's small photo is already here: swap in the sharp one once it has decoded.
+            handed.alt = `Portrait of ${p.name}`;
+            const sharp = new Image();
+            sharp.src = photoAt(p.photo, 500);
+            sharp.decode().then(() => { handed.src = sharp.src; }).catch(() => {});
+        } else {
+            const img = new Image();
+            img.alt = `Portrait of ${p.name}`;
+            img.decoding = "async";
+            img.src = photoAt(p.photo, 500);
+            img.addEventListener("load", () => frame.classList.add("has-photo"), { once: true });
+            img.addEventListener("error", () => img.remove(), { once: true });
+            frame.append(img);
+        }
         if (p.photoPage) {
             frame.insertAdjacentHTML("beforeend",
                 `<figcaption><a href="${escape(p.photoPage)}" target="_blank" rel="noopener">Photo: Wikimedia Commons</a></figcaption>`);

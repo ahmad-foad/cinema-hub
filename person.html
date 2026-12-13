@@ -43,6 +43,24 @@
             <figure class="person-photo" id="person-photo">
                 <span class="person-initials" id="person-initials" aria-hidden="true"></span>
             </figure>
+            <script>
+                // Arriving from a cast card: paint its photo before the first frame, so the card can morph into it.
+                (function () {
+                    try {
+                        var hand = JSON.parse(sessionStorage.getItem("cinemaHub.portrait"));
+                        sessionStorage.removeItem("cinemaHub.portrait");
+                        if (!hand || hand.id !== new URLSearchParams(location.search).get("id")) return;
+                        var frame = document.getElementById("person-photo");
+                        frame.style.viewTransitionName = "portrait";
+                        if (!hand.src) return;
+                        var img = new Image();
+                        img.alt = "";
+                        img.src = hand.src;
+                        frame.appendChild(img);
+                        frame.classList.add("has-photo", "is-handoff");
+                    } catch (e) {}
+                })();
+            </script>
 
             <div class="person-info" id="person-info">
                 <p class="eyebrow" id="person-eyebrow">&nbsp;</p>
