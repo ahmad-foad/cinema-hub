@@ -34,7 +34,8 @@ const minutes = (t) => parseInt(t.runtime, 10) || 999;
 const shelfIds = (id) => shelves.find((s) => s.id === id)?.ids || [];
 
 // Pure: given every candidate title and the answers, return the pool to pick from.
-// `seen` is a Set of ids already in your diary; they're left out unless nothing else fits.
+// `seen` is a Set of ids already in your diary. Tiers run from the best match down; the first tier
+// with something you haven't seen wins. Only if you've seen everything are seen titles offered.
 export function candidates(titles, timeId, moodId, seen = new Set()) {
     const time = TIMES.find((t) => t.id === timeId);
     const mood = MOODS.find((m) => m.id === moodId) || MOODS[MOODS.length - 1];
@@ -42,25 +43,24 @@ export function candidates(titles, timeId, moodId, seen = new Set()) {
     const inMood = mood.id === "any"
         ? titles
         : titles.filter((t) => shelf.has(t.id) || t.genres?.some((g) => mood.genres?.includes(g)));
-    const unseen = (list) => {
-        const fresh = list.filter((t) => !seen.has(t.id));
-        return fresh.length ? fresh : list;
-    };
-
-    const exact = inMood.filter(time.fits);
-    if (exact.length) return { pool: unseen(exact), exact: true };
-    // Few series carry a mood's genres, so any series from the series shelf will do.
-    if (timeId === "episode") {
-        const series = new Set(shelfIds("series"));
-        const pool = titles.filter((t) => series.has(t.id) && time.fits(t));
-        if (pool.length) return { pool: unseen(pool), exact: true };
-    }
-    // Closest match: the right mood and kind, just longer than asked; then the right kind in any mood.
     const isKind = (t) => (timeId === "episode" ? t.type === "series" : t.type === "movie");
-    const moodAndKind = inMood.filter(isKind);
-    if (moodAndKind.length) return { pool: unseen(moodAndKind), exact: false };
-    const sameKind = titles.filter(time.fits);
-    return { pool: unseen(sameKind.length ? sameKind : inMood), exact: false };
+    const series = new Set(shelfIds("series"));
+
+    const tiers = [
+        { pool: inMood.filter(time.fits), exact: true },
+        // Few series carry a mood's genres, so any series from the series shelf will do.
+        { pool: timeId === "episode" ? titles.filter((t) => series.has(t.id) && time.fits(t)) : [], exact: true },
+        // Closest match: the right mood and kind, just longer than asked; then the right kind in any mood.
+        { pool: inMood.filter(isKind), exact: false },
+        { pool: titles.filter(time.fits), exact: false },
+        { pool: titles.filter(isKind), exact: false },
+        { pool: inMood, exact: false },
+    ];
+    for (const tier of tiers) {
+        const fresh = tier.pool.filter((t) => !seen.has(t.id));
+        if (fresh.length) return { pool: fresh, exact: tier.exact };
+    }
+    return tiers.find((tier) => tier.pool.length) || { pool: [], exact: false };
 }
 
 // One short line on why this title came up.
@@ -85,6 +85,11 @@ function dialogHTML() {
         <p class="eyebrow">Pick for me · 1 of 2</p>
         <h2 class="pick-q">How much time do you have?</h2>
         <div class="pick-choices">${choiceHTML(TIMES, "time")}</div>
+        <label class="pick-from-list" hidden>
+            <input type="checkbox" data-from-list>
+            <span class="pick-switch" aria-hidden="true"></span>
+            <span>Only from my list <small data-list-count></small></span>
+        </label>
     </section>
     <section class="pick-step" data-step="mood" hidden>
         <p class="eyebrow">Pick for me · 2 of 2</p>
@@ -95,7 +100,8 @@ function dialogHTML() {
     <section class="pick-step pick-result" data-step="result" hidden aria-live="polite"></section>`;
 }
 
-function resultHTML(t, exact, skipped = 0) {
+function resultHTML(t, exact, skipped = 0, fromList = false) {
+    const reason = fromList ? "From your list" : reasonFor(t);
     const skippedNote = skipped
         ? `<p class="pick-skipped">Skipped ${skipped} ${skipped === 1 ? "title" : "titles"} already in your diary.</p>`
         : "";
@@ -106,7 +112,7 @@ function resultHTML(t, exact, skipped = 0) {
         <img class="pick-poster" src="${escape(posterAt(t.poster, 600) || "")}" alt="">
         <h2 class="pick-title display">${escape(t.title)}</h2>
         <p class="pick-facts">${escape(facts)}${t.ratings?.imdb ? ` · <span class="nowrap">★ ${t.ratings.imdb}</span>` : ""}</p>
-        ${reasonFor(t) ? `<p class="pick-reason">${escape(reasonFor(t))}</p>` : ""}
+        ${reason ? `<p class="pick-reason">${escape(reason)}</p>` : ""}
         <div class="pick-actions">
             <a class="btn btn-primary" href="${detailsUrl(t.id)}">Trailer &amp; details</a>
             <button type="button" class="btn btn-ghost pick-save" data-save aria-pressed="${Boolean(window.Auth?.isSaved(t.id))}">
@@ -155,10 +161,26 @@ export function mountPick(trigger) {
         steps[name].querySelector("button, a")?.focus({ preventScroll: true });
     }
 
+    const fromList = dialog.querySelector("[data-from-list]");
+    const savedIds = () => window.Auth?.getWatchlist?.() || [];
+
+    // Your saved titles, with their Top 250 rank when they have one.
+    async function listTitles() {
+        const [list, everything] = await Promise.all([getTitles(savedIds()), allTitles()]);
+        const rankOf = Object.fromEntries(everything.filter((t) => t.topRank).map((t) => [t.id, t.topRank]));
+        return list.map((t) => ({ ...t, topRank: rankOf[t.id] }));
+    }
+
     async function reveal() {
-        const titles = await allTitles();
+        const onlyList = fromList.checked;
+        const titles = onlyList ? await listTitles() : await allTitles();
         const seen = new Set((window.Auth?.getDiary() || []).map((e) => e.id));
-        const { pool, exact } = candidates(titles, answers.time, answers.mood, seen);
+        let { pool, exact } = candidates(titles, answers.time, answers.mood, seen);
+        // A short list may have nothing close to the answers: then anything on it will do.
+        if (onlyList && (!pool.length || pool.every((t) => seen.has(t.id)))) {
+            const unseen = titles.filter((t) => !seen.has(t.id));
+            if (unseen.length || !pool.length) ({ pool, exact } = { pool: unseen.length ? unseen : titles, exact: false });
+        }
         // Don't repeat any of the last few picks (as many as the pool allows).
         const avoid = new Set(recent.slice(-Math.min(5, pool.length - 1)));
         const choices = pool.length > 1 ? pool.filter((t) => !avoid.has(t.id)) : pool;
@@ -169,7 +191,7 @@ export function mountPick(trigger) {
         // How many in-mood titles we passed over because you've seen them.
         const all = candidates(titles, answers.time, answers.mood).pool;
         const skipped = pool.every((t) => !seen.has(t.id)) ? all.filter((t) => seen.has(t.id)).length : 0;
-        steps.result.innerHTML = resultHTML(pick, exact, skipped);
+        steps.result.innerHTML = resultHTML(pick, exact, skipped, onlyList);
         steps.result.classList.remove("is-lit");
         show("result");
         const poster = steps.result.querySelector(".pick-poster");
@@ -205,6 +227,11 @@ export function mountPick(trigger) {
     trigger.addEventListener("click", (event) => {
         event.preventDefault();
         allTitles();
+        // "Only from my list" is offered once there are at least two titles to choose between.
+        const count = savedIds().length;
+        dialog.querySelector(".pick-from-list").hidden = count < 2;
+        if (count < 2) fromList.checked = false;
+        dialog.querySelector("[data-list-count]").textContent = `${count} saved`;
         show("time");
         dialog.showModal();
     });
