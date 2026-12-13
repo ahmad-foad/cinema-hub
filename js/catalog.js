@@ -81,11 +81,11 @@ export function trailerFor(id) {
 
 const everyId = [...new Set(shelves.flatMap((s) => s.ids))];
 
-// Titles that share a shelf with this one; if it's on no shelf, the featured titles.
+// Titles that share a shelf with this one. Empty for titles on no shelf: a random row would mislead,
+// and film pages fill that gap from the Top 250 instead.
 export function relatedIds(id, max = 10) {
     const mates = shelves.filter((s) => s.ids.includes(id)).flatMap((s) => s.ids);
-    const pool = mates.length ? mates : featured.concat(everyId);
-    return [...new Set(pool)].filter((other) => other !== id).slice(0, max);
+    return [...new Set(mates)].filter((other) => other !== id).slice(0, max);
 }
 
 export function allIds() {

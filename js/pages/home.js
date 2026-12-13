@@ -166,8 +166,9 @@ function startShelves() {
 }
 
 // "Because you saved X": titles in the same spirit as your latest save, minus what you've already saved.
+// Uses your latest save that sits on one of our shelves (others have nothing to match against).
 function becauseYouSaved(saved) {
-    const latest = saved[0];
+    const latest = saved.find((id) => relatedIds(id).length);
     if (!latest) return null;
     const ids = relatedIds(latest, 14).filter((id) => !saved.includes(id)).slice(0, 10);
     if (ids.length < 3) return null;

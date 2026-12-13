@@ -1,5 +1,6 @@
 import { getTitle, posterAt } from "../omdb.js";
 import { resolveId, trailerFor, relatedIds } from "../catalog.js";
+import { loadTop, sameDirector, alike } from "../top-list.js";
 import { paletteOf, setAmbient } from "../ambient.js";
 import { bindCards, escape } from "../ui/cards.js";
 import { shelfHTML, mountShelf } from "../ui/shelf.js";
@@ -189,6 +190,32 @@ async function start() {
         bindCards(container, { ambient: false });
         mountShelf($("more"), related);
     }
+    showTopShelves(t, related);
+}
+
+// Rows from the Top 250: the same director's other films, and (when there's no curated row) films like this one.
+// Their details are saved on the site, so these rows cost no OMDb requests.
+async function showTopShelves(t, related) {
+    const films = await loadTop();
+    if (!films.length) return;
+    const shown = new Set([t.id, ...related]);
+    const rows = [];
+    const byDirector = sameDirector(t, films).filter((f) => !shown.has(f.id)).slice(0, 12);
+    if (byDirector.length) {
+        const name = (Array.isArray(t.director) ? t.director : [t.director]).find((d) =>
+            byDirector.some((f) => String(f.director).includes(d)));
+        rows.push({ id: "same-director", title: `More from ${name}`, note: "Also in the Movie Night Top 250", films: byDirector });
+        byDirector.forEach((f) => shown.add(f.id));
+    }
+    if (!related.length) {
+        const like = alike(t, films).filter((f) => !shown.has(f.id)).slice(0, 12);
+        if (like.length >= 3) rows.push({ id: "alike", title: "Also in the Top 250", note: "Close in genre and era", films: like });
+    }
+    if (!rows.length) return;
+    const container = $("related");
+    container.insertAdjacentHTML("beforeend", rows.map((r) => shelfHTML({ ...r, ids: r.films.map((f) => f.id) })).join(""));
+    if (!related.length) bindCards(container, { ambient: false }); // the curated row already bound it
+    rows.forEach((r) => mountShelf($(r.id), r.films.map((f) => f.id)));
 }
 
 start();
@@ -307,8 +334,7 @@ function wireSeen(t) {
 // "#5 in the Top 250": a chip next to the genres when this film is on the list.
 async function showTopRank(id) {
     try {
-        const films = (await fetch("/data/top250.json").then((r) => r.json())).films || [];
-        const film = films.find((f) => f.id === id);
+        const film = (await loadTop()).find((f) => f.id === id);
         const genres = $("film-genres");
         if (!film || genres.querySelector(".top-chip")) return;
         genres.insertAdjacentHTML("afterbegin",
