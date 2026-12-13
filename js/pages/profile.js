@@ -3,6 +3,7 @@ import { cardHTML, skeletonHTML, bindCards } from "../ui/cards.js";
 import { mountChrome } from "../ui/chrome.js";
 import { yearSummary, drawYearCard } from "../ui/year-card.js";
 import { cloudLogout, syncState } from "../sync.js";
+import { tasteOf, tasteHTML } from "../ui/taste.js";
 
 mountChrome();
 
@@ -69,6 +70,11 @@ async function renderDiary() {
     grid.querySelectorAll(".poster-sub").forEach((sub) => sub.classList.add("diary-note"));
     bindCards(grid, { ambient: true });
     wireYearCard(entries, titles);
+    const taste = tasteOf(entries, titles);
+    if (taste) {
+        $("taste").innerHTML = tasteHTML(taste);
+        $("taste").hidden = false;
+    }
 }
 
 // Your year in film: a share card built from the diary.
