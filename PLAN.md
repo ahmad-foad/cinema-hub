@@ -64,3 +64,22 @@ fire. It now saves the moment you press Save.
 **Ideas for next time:**
 - Accounts that sync across devices, so the watchlist and diary follow you from phone to computer.
 - (Done 12 Dec: "Your year in film" share card on the profile.)
+
+## Later upgrades (12–13 Dec)
+| Upgrade | Status | Commit |
+| --- | --- | --- |
+| "Your year in film" share card on the profile | Live | 43c51ce |
+| Accounts sync across devices (Supabase) | Live | 0fd41c8, 145a9ee |
+| Top 250 page: our own ranking, progress bar, ticks, filters, home card | Live | fe14ee8 |
+| Top 250 rank chip on film pages, "Surprise me", fixes | Live | e0c0ab1 |
+
+**Notes:**
+- The Top 250 is re-ranked every Monday (GitHub Action "Refresh Top 250"), about 300 OMDb requests. If OMDb's
+  daily limit runs out mid-way, the job stops and keeps last week's list instead of publishing a thin one.
+- Each Top 250 film has a saved copy in data/films/, so opening those films never uses OMDb.
+- Lighthouse on the Top 250 page (local, simulated slow phone): performance 89, layout shift 0, best practices 100, SEO 100.
+
+**Ideas for next time:**
+- A shareable "I've seen 87 of the Top 250" card (like the year card).
+- Lists you can make and share ("My favourite horror", etc.).
+- Follow a friend and see their diary.
