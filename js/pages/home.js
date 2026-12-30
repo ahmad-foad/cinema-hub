@@ -199,11 +199,12 @@ function partyPromoHTML() {
     </a>`;
 }
 
-function startShelves() {
+async function startShelves() {
     const [first, second, ...rest] = shelves;
+    const fresh = await newFilms();
     const saved = window.Auth?.getWatchlist() || [];
-    const yourList = saved.length ? { id: "your-list", title: "Your list", note: "Saved for later", ids: saved } : null;
-    const personal = [yourList, becauseYouSaved(saved), recentlyViewed()].filter(Boolean);
+    const yourList = saved.length ? { id: "your-list", title: "Your list", note: "Saved for later", ids: saved.slice(0, 40) } : null;
+    const personal = [yourList, fresh, becauseYouSaved(saved), recentlyViewed()].filter(Boolean);
     browse.innerHTML = [...personal.map(shelfHTML), shelfHTML(first), shelfHTML(second), doubleBillHTML(), topPromoHTML(), collectionsHTML(), partyPromoHTML(), ...rest.map(shelfHTML)]
         .join("");
     bindCards(browse, { ambient: true });
@@ -226,6 +227,13 @@ function becauseYouSaved(saved) {
     if (ids.length < 3) return null;
     const name = peekTitle(latest)?.title;
     return { id: "because-saved", title: name ? `Because you saved ${name}` : "More like your list", note: "Picked from the same shelves", ids };
+}
+
+// New and worth seeing: chosen every night by scripts/build-new.mjs. A stale or thin row is worse than none.
+async function newFilms() {
+    const data = await fetch("/data/new.json").then((r) => r.json()).catch(() => null);
+    if (!data || data.ids.length < 4 || Date.now() - Date.parse(data.savedAt) > 14 * 864e5) return null;
+    return { id: "new-films", title: "New and worth seeing", note: "Out lately, and people like them", ids: data.ids };
 }
 
 // Recently viewed: the titles you opened last, newest first.
