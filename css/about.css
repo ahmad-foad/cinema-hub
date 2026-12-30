@@ -1,0 +1,45 @@
+/* ===== About ============================================================== */
+
+.about-lede { margin: 28px 0 0; max-width: 56ch; color: var(--ink-2); font-size: 1.15rem; line-height: 1.65; }
+.about-section { margin-top: clamp(64px, 9vw, 112px); }
+.about-section > h2 { margin: 0 0 clamp(20px, 3vw, 32px); font-size: clamp(2rem, 4vw, 3rem); line-height: 1; }
+
+/* Four ways in: each one is a door to that part of the site. */
+.about-ways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.about-ways a, .about-ways button {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+    border: 1px solid var(--hairline);
+    border-radius: 20px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 160ms var(--ease-out), border-color 160ms ease;
+}
+.about-ways :is(a, button):active { transform: scale(0.98); }
+.about-ways :is(a, button):focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.about-ways strong { font: 400 1.6rem/1.1 var(--font-display); }
+.about-ways span { color: var(--ink-2); line-height: 1.5; }
+.about-ways em { margin-top: auto; padding-top: 12px; color: var(--amber); font-style: normal; font-weight: 600; font-size: 0.92rem; }
+@media (hover: hover) and (pointer: fine) {
+    .about-ways :is(a, button):hover { border-color: color-mix(in oklab, var(--amber) 55%, transparent); }
+}
+
+.about-facts { margin: 0; }
+.about-facts > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); gap: 8px 32px; padding: 20px 0; border-top: 1px solid var(--hairline); }
+.about-facts dt { font: 400 1.35rem/1.2 var(--font-display); }
+.about-facts dd { margin: 0; max-width: 62ch; color: var(--ink-2); line-height: 1.6; }
+.about-facts a, .about-contact a { text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 4px; }
+.about-small { margin: 20px 0 0; color: var(--ink-3); font-size: 0.92rem; line-height: 1.6; max-width: 62ch; }
+.about-contact { margin: 36px 0 0; color: var(--ink-2); }
+
+@media (max-width: 640px) {
+    .about-facts > div { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .about-ways :is(a, button) { transition: none; } }

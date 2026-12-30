@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>About — Movie Night</title>
+    <meta name="description" content="What Movie Night is, who makes it, where its film data comes from, and what it keeps about you.">
+    <link rel="canonical" href="https://cinema-hub-beta.vercel.app/about-us.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Movie Night">
     <meta property="og:title" content="Movie Night — films worth your evening">
@@ -11,7 +13,7 @@
     <meta property="og:image" content="https://cinema-hub-beta.vercel.app/images/og-card.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:url" content="https://cinema-hub-beta.vercel.app/">
+    <meta property="og:url" content="https://cinema-hub-beta.vercel.app/about-us.html">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#08090c">
     <link rel="manifest" href="/manifest.webmanifest">
@@ -25,6 +27,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/pages.css">
+    <link rel="stylesheet" href="./css/about.css">
 </head>
 <body>
     <div class="ambient" aria-hidden="true"></div>
@@ -35,30 +38,57 @@
         <h1 class="display about-statement">
             A small screening room for the films and series <em>worth your evening.</em>
         </h1>
-        <div class="about-body">
-            <p>
-                Movie Night is a hand-picked collection, not an endless catalogue. We group titles by the feeling
-                they leave you with — the dread, the wonder, the slow burn — so choosing what to watch feels less
-                like scrolling and more like walking into the right theatre.
-            </p>
-            <p>
-                Ratings, plots and credits come live from the Open Movie Database. Your account and watch history
-                stay in your own browser.
-            </p>
-        </div>
+        <p class="about-lede">
+            The evening is short and the menus are endless. Movie Night is the friend who has already seen
+            everything: tell it who’s on the sofa and how long you’ve got, and it hands you one good film.
+        </p>
+
+        <section class="about-section" aria-labelledby="about-do">
+            <h2 class="display" id="about-do">What it’s for</h2>
+            <ul class="about-ways">
+                <li><button type="button" data-pick><strong>Deciding</strong><span>Three quick questions, one film, and the reasons it was picked.</span><em>Pick for me</em></button></li>
+                <li><a href="/collections.html"><strong>Going deep</strong><span>Every Nolan, every Miyazaki, whole trilogies, in the order they came out.</span><em>Collections</em></a></li>
+                <li><a href="/top250.html"><strong>Catching up</strong><span>The best-loved films ever made, ticked off one evening at a time.</span><em>The Top 250</em></a></li>
+                <li><a href="/profile.html"><strong>Remembering</strong><span>Rate what you watch, keep a line about it, and see your year in film.</span><em>Your diary</em></a></li>
+            </ul>
+        </section>
+
+        <section class="about-section" aria-labelledby="about-data">
+            <h2 class="display" id="about-data">What it keeps about you</h2>
+            <dl class="about-facts">
+                <div><dt>Without an account</dt><dd>We don’t keep anything about you. Your theme, your last pick and some film details are remembered on your own device.</dd></div>
+                <div><dt>With an account</dt><dd>Your name and username, your list, your ratings and notes, and the titles you’ve opened. They’re stored with Supabase so they follow you to every device. Other visitors can’t see them.</dd></div>
+                <div><dt>Never</dt><dd>No email address, no ads, and nothing sold to anyone. Please don’t reuse a password from somewhere else.</dd></div>
+            </dl>
+        </section>
+
+        <section class="about-section" aria-labelledby="about-sources">
+            <h2 class="display" id="about-sources">Where it all comes from</h2>
+            <dl class="about-facts">
+                <div><dt><a href="https://www.omdbapi.com/" target="_blank" rel="noopener">OMDb</a></dt><dd>Plots, credits, posters, and the IMDb, Rotten Tomatoes and Metacritic scores. Refreshed every night, and once a week for the Top 250.</dd></div>
+                <div><dt><a href="https://www.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a> and <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a></dt><dd>Life stories, photos and filmographies on the cast pages, written by volunteers and shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>.</dd></div>
+                <div><dt><a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a></dt><dd>The trailers, played from the channels that posted them.</dd></div>
+                <div><dt><a href="https://www.justwatch.com/" target="_blank" rel="noopener">JustWatch</a></dt><dd>Where to watch: the button takes you to their search.</dd></div>
+                <div><dt>Movie Night</dt><dd>The moods, the shelves, the collections and the Top 250 ranking. The ranking weighs each film’s IMDb rating by how many people voted.</dd></div>
+            </dl>
+            <p class="about-small">Movie Night is an independent project. It isn’t made or endorsed by any of these services, and it doesn’t stream films.</p>
+        </section>
 
         <section class="credits-roll" aria-labelledby="credits-title">
             <h2 class="eyebrow" id="credits-title">Created by</h2>
             <ul>
                 <li><span class="role">Design &amp; development</span><span class="name">Ahmed Fouad</span></li>
             </ul>
+            <p class="about-contact">Found something wrong, or a film that should be here? <a href="https://discord.com/users/737957260638158878" target="_blank" rel="noopener">Say so on Discord</a>.</p>
         </section>
     </main>
 
     <footer id="site-footer"></footer>
     <script type="module">
         import { mountChrome } from "./js/ui/chrome.js";
+        import { openPick } from "./js/ui/pick.js";
         mountChrome();
+        document.querySelector(".about [data-pick]").addEventListener("click", () => openPick());
     </script>
 </body>
 </html>

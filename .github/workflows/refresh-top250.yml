@@ -16,9 +16,12 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/build-top250.mjs
+      # A film that left the Top 250 but sits in a collection gets its copy back in data/titles.json.
+      - run: node scripts/build-titles.mjs
+      - run: node scripts/build-sitemap.mjs
       - name: Commit if anything changed
         run: |
-          git add -A data/top250.json data/films scripts/top-ids.json; git diff --cached --quiet && exit 0
+          git add -A data/top250.json data/films scripts/top-ids.json data/titles.json sitemap.xml; git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Refresh Top 250"

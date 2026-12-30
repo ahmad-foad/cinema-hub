@@ -28,6 +28,7 @@ function navHTML() {
         <nav class="nav-links" aria-label="Main">
             ${link("/", "Tonight")}
             ${link("/top250.html", "Top 250")}
+            ${link("/collections.html", "Collections")}
             ${link("/about-us.html", "About")}
         </nav>
         <div class="nav-actions">
@@ -46,8 +47,13 @@ function footerHTML() {
     <div class="footer-inner">
         <div>
             <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span><span>Movie</span> <em>Night</em></a>
-            <p class="footer-note">Made by Ahmed Fouad. Film data from OMDb.</p>
+            <p class="footer-note">Made by Ahmed Fouad. Film data from OMDb, life stories from Wikipedia.</p>
         </div>
+        <nav class="footer-links" aria-label="Explore">
+            <a href="/top250.html">Top 250</a>
+            <a href="/collections.html">Collections</a>
+            <a href="/about-us.html">About</a>
+        </nav>
         <nav class="footer-links" aria-label="Contact">
             <a href="https://discord.com/users/737957260638158878" target="_blank" rel="noopener">Discord</a>
             <button type="button" data-private-contact>Telegram</button>

@@ -3,6 +3,9 @@ import { featured, shelves, doubleBill, relatedIds } from "../catalog.js";
 import { paletteOf, setAmbient } from "../ambient.js";
 import { skeletonHTML, bindCards, detailsUrl, escape } from "../ui/cards.js";
 import { shelfHTML, fillShelf, mountShelf } from "../ui/shelf.js";
+import { enhanceRail } from "../ui/rail.js";
+import { collections } from "../collections.js";
+import { collectionCardHTML, fillCollectionCards } from "../ui/collection-card.js";
 import { scoresHTML } from "../ui/scores.js";
 import { mountChrome } from "../ui/chrome.js";
 import { mountPick, openPick } from "../ui/pick.js";
@@ -156,12 +159,38 @@ function topPromoHTML() {
     </a>`;
 }
 
+// Collections, in a row of their own. Posters load only once the row is close.
+function collectionsHTML() {
+    return `
+    <section class="shelf" id="collections" aria-labelledby="collections-title">
+        <header class="shelf-head">
+            <div>
+                <h2 class="display shelf-title" id="collections-title">Collections</h2>
+                <p class="shelf-note">Watch them in order, first film to last</p>
+            </div>
+            <div class="shelf-tools"><a class="btn btn-ghost" href="/collections.html">See all ${collections.length}</a></div>
+        </header>
+        <div class="rail"><div class="rail-track">${collections.slice(0, 7).map((c) => collectionCardHTML(c)).join("")}</div></div>
+    </section>`;
+}
+
+function startCollections() {
+    const row = $("collections");
+    enhanceRail(row);
+    const near = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        near.disconnect();
+        fillCollectionCards(row);
+    }, { rootMargin: "600px" });
+    near.observe(row);
+}
+
 function startShelves() {
     const [first, second, ...rest] = shelves;
     const saved = window.Auth?.getWatchlist() || [];
     const yourList = saved.length ? { id: "your-list", title: "Your list", note: "Saved for later", ids: saved } : null;
     const personal = [yourList, becauseYouSaved(saved), recentlyViewed()].filter(Boolean);
-    browse.innerHTML = [...personal.map(shelfHTML), shelfHTML(first), shelfHTML(second), doubleBillHTML(), topPromoHTML(), ...rest.map(shelfHTML)]
+    browse.innerHTML = [...personal.map(shelfHTML), shelfHTML(first), shelfHTML(second), doubleBillHTML(), topPromoHTML(), collectionsHTML(), ...rest.map(shelfHTML)]
         .join("");
     bindCards(browse, { ambient: true });
     for (const shelf of personal) mountShelf($(shelf.id), shelf.ids);
@@ -169,6 +198,7 @@ function startShelves() {
     for (const shelf of shelves) {
         mountShelf($(shelf.id), shelf.ids);
     }
+    startCollections();
     fillShelf(document.querySelector(".double-bill"), doubleBill.ids);
 }
 

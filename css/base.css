@@ -18,6 +18,7 @@
     --amber: #f2b44c;
     --amber-ink: #1d1304;
     --glow-strength: 30%;
+    --deep-strength: 85%;
     --shadow-poster: 0 32px 60px -24px rgb(0 0 0 / 0.75), 0 12px 24px -12px rgb(0 0 0 / 0.6);
 
     --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
@@ -48,6 +49,7 @@ html.light {
     --amber: #b66f12;
     --amber-ink: #fffaf0;
     --glow-strength: 22%;
+    --deep-strength: 9%;
     --shadow-poster: 0 30px 50px -26px rgb(70 45 10 / 0.5), 0 10px 20px -12px rgb(70 45 10 / 0.3);
 }
 
@@ -112,7 +114,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     pointer-events: none;
     background:
         radial-gradient(70% 55% at 78% -5%, color-mix(in oklab, var(--glow) var(--glow-strength), transparent), transparent 72%),
-        radial-gradient(60% 50% at -5% 105%, color-mix(in oklab, var(--deep) 85%, transparent), transparent 70%),
+        radial-gradient(60% 50% at -5% 105%, color-mix(in oklab, var(--deep) var(--deep-strength), transparent), transparent 70%),
         var(--bg);
 }
 

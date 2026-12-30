@@ -589,4 +589,9 @@ html.lights-down .site-nav { transition: scale 600ms var(--ease-drawer), filter 
     box-shadow: 0 6px 18px -8px color-mix(in oklab, var(--amber) 80%, transparent);
     transition: transform 160ms var(--ease-out);
 }
+.film-genres .top-chip.is-quiet {
+    color: var(--ink);
+    background: color-mix(in oklab, var(--amber) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--amber) 45%, transparent);
+}
 .film-genres .top-chip:active { transform: scale(0.97); }

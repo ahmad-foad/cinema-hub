@@ -1,0 +1,82 @@
+/* ===== Collection cards (home and the collections page) =================== */
+
+.coll-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 380px;
+    padding: 24px;
+    border: 1px solid var(--hairline);
+    border-radius: 24px;
+    overflow: hidden;
+    background:
+        radial-gradient(90% 70% at 50% 12%, color-mix(in oklab, var(--tint) 42%, transparent), transparent 75%),
+        var(--surface);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+.coll-card:active { transform: scale(0.985); }
+.coll-card:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+.coll-fan { position: absolute; inset: 30px 0 auto; height: 210px; }
+.coll-fan > span {
+    --x: 0px; --r: 0deg; --y: 0px;
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 128px;
+    aspect-ratio: 2 / 3;
+    margin-left: -64px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--surface-2);
+    box-shadow: 0 18px 34px -16px rgb(0 0 0 / 0.7);
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+    transform-origin: 50% 110%;
+    transition: transform 320ms var(--ease-out);
+}
+.coll-fan > :nth-child(1) { --x: -46px; --y: 10px; --r: -8deg; }
+.coll-fan > :nth-child(2) { z-index: 1; }
+.coll-fan > :nth-child(3) { --x: 46px; --y: 10px; --r: 8deg; }
+.coll-fan img { display: block; width: 100%; height: 100%; object-fit: cover; animation: coll-in 240ms ease both; }
+@keyframes coll-in { from { opacity: 0; } }
+
+.coll-copy { position: relative; display: grid; gap: 6px; }
+.coll-name { font-size: 1.85rem; line-height: 1.02; text-wrap: balance; }
+.coll-status { color: var(--ink-2); font-size: 0.92rem; }
+.coll-bar { position: absolute; inset: auto 0 0; height: 4px; background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.coll-bar span { display: block; height: 100%; background: var(--amber); }
+
+@media (hover: hover) and (pointer: fine) {
+    .coll-card:hover { box-shadow: 0 26px 60px -30px color-mix(in oklab, var(--tint) 80%, transparent); }
+    .coll-card:hover .coll-fan > :nth-child(1) { --x: -60px; --r: -11deg; }
+    .coll-card:hover .coll-fan > :nth-child(2) { --y: -6px; }
+    .coll-card:hover .coll-fan > :nth-child(3) { --x: 60px; --r: 11deg; }
+}
+@media (prefers-reduced-motion: reduce) { .coll-card, .coll-fan > span { transition: none; } }
+
+/* On the home page they sit in a row like any other shelf. */
+.rail-track > .coll-card { flex: none; width: clamp(250px, 24vw, 310px); }
+
+/* ===== The collections page ============================================== */
+
+.coll-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: clamp(16px, 2vw, 24px);
+    margin-top: clamp(36px, 5vw, 56px);
+}
+.coll-grid > * { animation: card-in 500ms var(--ease-out) both; }
+.coll-grid > :nth-child(2) { animation-delay: 40ms; }
+.coll-grid > :nth-child(3) { animation-delay: 70ms; }
+.coll-grid > :nth-child(n + 4) { animation-delay: 100ms; }
+
+.coll-back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-bottom: 14px; color: var(--ink-2); }
+.coll-back svg, .coll-next svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.coll-title { margin: 10px 0 0; font-size: clamp(2.7rem, 7vw, 5.4rem); line-height: 0.98; text-wrap: balance; }
+.coll-facts { margin: 16px 0 0; color: var(--ink-3); font: 500 0.95rem/1.4 var(--font-ui); }
+.coll-next { margin-top: 28px; }
+.coll-films { margin-top: clamp(40px, 6vw, 64px); }
+.coll-more { margin: 0 0 clamp(20px, 3vw, 30px); font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
+.coll-more-grid { margin-top: 0; }

@@ -72,4 +72,12 @@ export const trailers = {
     tt7286456: "7N2MjRgU4Kk", tt8108198: "yNc_9JgV1KU", tt8134186: "Fp9LMsI6uJ8", tt8267604: "ULUo0048xZE",
     tt8503618: "DSCKfXpAGHc", tt8579674: "YqNYrYUiMfg", tt9288030: "GSycMV-_Csw", tt9362722: "cqGjhVJWtEg",
     tt9813792: "pDHqAj4eJcM",
+    // The rest of the collections (js/collections.js)
+    tt0079833: "kwGfutnmyUQ", tt0087469: "WBdyLyijZhU", tt0097814: "4bG17OYs-GA",
+    tt0099674: "UUkG37KSWf0", tt0104652: "awEC-aLDzjs", tt0119396: "G7HkBDNZV7s",
+    tt0154506: "jyAoHAGHSmg", tt0278504: "emIHzg4VH8A", tt0378194: "WTt8cCIvGYI",
+    tt0876563: "CsR3KVgBzSM", tt1028528: "UqG7-dfqyfU", tt2013293: "PhHoCnRg1Yw",
+    tt2209418: "euOJkb0U8vE", tt33764258: "Mzw2ttJD2qQ", tt3460252: "P6901kd0ozk",
+    tt5013056: "F-eMt3SrfFU", tt6587046: "t5khm-VjEu4", tt6723592: "LdOM0x0XDMo",
+    tt7131622: "ELeMaP8EPAA",
 };

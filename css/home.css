@@ -1,6 +1,7 @@
 /* ===== Hero ============================================================== */
 
 .hero {
+    overflow-x: clip; /* the projector beam reaches past the edge; the page must not */
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);

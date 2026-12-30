@@ -9,6 +9,8 @@ import { mountChrome } from "../ui/chrome.js";
 import { spring } from "../motion.js";
 import { mountCast } from "../ui/cast.js";
 import { imdbOf } from "../people.js";
+import { collectionsWith } from "../collections.js";
+import { applyHead, filmHead } from "../page-head.js";
 
 mountChrome();
 
@@ -60,12 +62,13 @@ function ticketHTML(t) {
 }
 
 function paint(t) {
-    document.title = `${t.title} — Movie Night`;
+    applyHead(filmHead(t));
     $("film-eyebrow").textContent = eyebrow(t);
     const title = $("film-title");
     title.textContent = t.title;
     title.dataset.length = t.title.length > 30 ? "long" : t.title.length > 16 ? "medium" : "short";
     $("film-genres").innerHTML = t.genres.map((g) => `<span>${escape(g)}</span>`).join("");
+    showCollections(t.id);
     showTopRank(t.id);
     $("film-plot").textContent = t.plot || "No synopsis yet.";
     $("film-scores").innerHTML = scoresHTML(t);
@@ -342,11 +345,17 @@ function wireSeen(t) {
 }
 
 // "#5 in the Top 250": a chip next to the genres when this film is on the list.
+// "Nolan, in order": the way into every collection this film belongs to.
+function showCollections(id) {
+    $("film-genres").insertAdjacentHTML("afterbegin", collectionsWith(id)
+        .map((c) => `<a class="top-chip is-quiet" href="/collections.html?c=${c.id}" aria-label="Part of the collection ${escape(c.title)}">${escape(c.short)}</a>`).join(""));
+}
+
 async function showTopRank(id) {
     try {
         const film = (await loadTop()).find((f) => f.id === id);
         const genres = $("film-genres");
-        if (!film || genres.querySelector(".top-chip")) return;
+        if (!film || genres.querySelector(".top-chip:not(.is-quiet)")) return;
         genres.insertAdjacentHTML("afterbegin",
             `<a class="top-chip" href="/top250.html#rank-${film.rank}" aria-label="Number ${film.rank} in the Movie Night Top 250">★ #${film.rank} in the Top 250</a>`);
     } catch { /* the list is a bonus; the page works without it */ }
