@@ -103,13 +103,13 @@ fire. It now saves the moment you press Save.
 ## Six more (30 Dec)
 | Upgrade | Status | Commit |
 | --- | --- | --- |
-| Watch party: 2 to 5 films, one link, votes without an account, a shared reveal | Pushed, waiting for the database step | ea443d1 |
-| Account safety: recovery code, forgot password, change password, download, delete | Pushed; recovery and delete wait for the database step | 797137e |
+| Watch party: 2 to 5 films, one link, votes without an account, a shared reveal | Live | ea443d1 |
+| Account safety: recovery code, forgot password, change password, download, delete | Live | 797137e |
 | Import from Letterboxd (ZIP) and IMDb (CSV), with a preview | Live | 797137e |
 | New and worth seeing: recent films, refreshed every night | Live | 44aa34e |
-| Lists to make and share, with a picture and link previews | Pushed, waiting for the database step | 4c638dd |
+| Lists to make and share, with a picture and link previews | Live | 4c638dd |
 | Seven more collections (21 in all): Villeneuve, Fincher, Pixar, Ghibli beyond Miyazaki, three themes | Live | see git log |
 
-**The database step:** run `supabase/upgrade-2.sql` once in Supabase (steps in supabase/SETUP.md). Until then those parts stay hidden.
+**The database step:** `supabase/upgrade-2.sql` was run on 30 Dec; everything is switched on.
 
 **Saved for later:** follow a friend and see their diary (needs a decision on who can see what).
