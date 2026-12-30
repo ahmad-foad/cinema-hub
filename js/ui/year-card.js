@@ -1,8 +1,7 @@
 // "My year in film": draws a 1080x1350 share card from your diary.
 //
 // Interface:
-//   yearSummary(entries, titles, year) -> { year, count, average, hours, genre, top }   (pure)
-//   drawYearCard({ name, summary })     -> Promise<Blob>  (JPEG)
+//   drawYearCard({ name, summary }) -> Promise<Blob>  (JPEG). summary comes from yearSummary in ../year.js
 //   Also shared with the other share cards: drawBackdrop, loadImage, roundRect, fitText, the size and palette.
 
 import { posterAt } from "../omdb.js";
@@ -14,27 +13,6 @@ export const INK = "#f3efe7";
 export const INK_2 = "rgba(243,239,231,0.68)";
 export const SERIF = '"Instrument Serif", Georgia, serif';
 export const SANS = 'system-ui, "Segoe UI", Roboto, sans-serif';
-
-// Entries from this year; if none yet, everything you've rated.
-export function yearSummary(entries, titles, year = new Date().getFullYear()) {
-    const thisYear = entries.filter((e) => new Date(e.at).getFullYear() === year);
-    const pool = thisYear.length ? thisYear : entries;
-    const byId = Object.fromEntries(titles.map((t) => [t.id, t]));
-    const rated = pool.filter((e) => byId[e.id]);
-    const average = rated.reduce((s, e) => s + e.rating, 0) / (rated.length || 1);
-    const minutes = rated
-        .map((e) => byId[e.id])
-        .filter((t) => t.type === "movie")
-        .reduce((s, t) => s + (parseInt(t.runtime, 10) || 0), 0);
-    const genres = {};
-    rated.forEach((e) => byId[e.id].genres?.forEach((g) => { genres[g] = (genres[g] || 0) + 1; }));
-    const genre = Object.entries(genres).sort((a, b) => b[1] - a[1])[0]?.[0] || "—";
-    const top = [...rated]
-        .sort((a, b) => b.rating - a.rating || new Date(b.at) - new Date(a.at))
-        .slice(0, 4)
-        .map((e) => ({ title: byId[e.id], rating: e.rating }));
-    return { year, count: rated.length, average, hours: Math.round(minutes / 60), genre, top };
-}
 
 export function loadImage(src) {
     return new Promise((resolve) => {

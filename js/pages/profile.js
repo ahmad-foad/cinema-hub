@@ -1,7 +1,6 @@
 import { getTitles } from "../omdb.js";
 import { cardHTML, skeletonHTML, bindCards } from "../ui/cards.js";
 import { mountChrome } from "../ui/chrome.js";
-import { yearSummary, drawYearCard } from "../ui/year-card.js";
 import { cloudLogout, syncState } from "../sync.js";
 import { tasteOf, tasteHTML } from "../ui/taste.js";
 
@@ -69,7 +68,7 @@ async function renderDiary() {
     }).join("");
     grid.querySelectorAll(".poster-sub").forEach((sub) => sub.classList.add("diary-note"));
     bindCards(grid, { ambient: true });
-    wireYearCard(entries, titles);
+    wireRecap(entries, titles);
     const taste = tasteOf(entries, titles);
     if (taste) {
         $("taste").innerHTML = tasteHTML(taste);
@@ -77,40 +76,12 @@ async function renderDiary() {
     }
 }
 
-// Your year in film: a share card built from the diary.
-function wireYearCard(entries, titles) {
-    const dialog = $("year-dialog");
-    const preview = $("year-preview");
-    const share = $("year-share");
-    const download = $("year-download");
-    let file = null;
-    let url = "";
-
+// Your year in film: the full-screen recap, which ends on the card to share.
+function wireRecap(entries, titles) {
     $("year-btn").addEventListener("click", async () => {
-        dialog.showModal();
-        if (file) return;
-        const blob = await drawYearCard({ name: user.firstName || user.username, summary: yearSummary(entries, titles) });
-        if (!blob) {
-            preview.innerHTML = `<p class="year-loading">Couldn’t draw the card. Try again in a moment.</p>`;
-            return;
-        }
-        file = new File([blob], "my-year-in-film.jpg", { type: "image/jpeg" });
-        url = URL.createObjectURL(blob);
-        preview.innerHTML = `<img src="${url}" alt="Your year in film card">`;
-        download.href = url;
-        download.removeAttribute("aria-disabled");
-        share.disabled = false;
-        // No share sheet with files (most computers): Download is the way.
-        if (!navigator.canShare?.({ files: [file] })) share.hidden = true;
+        const { openRecap } = await import("../ui/year-recap.js");
+        openRecap({ name: user.firstName || user.username, entries, titles });
     });
-
-    share.addEventListener("click", async () => {
-        try {
-            await navigator.share({ files: [file], title: "My year in film", text: "My year in film, on Movie Night" });
-        } catch { /* closed the sheet */ }
-    });
-    $("year-close").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 }
 renderDiary();
 
