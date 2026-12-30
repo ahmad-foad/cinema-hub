@@ -290,6 +290,7 @@ kbd {
 }
 
 .nav-signin {
+    white-space: nowrap;
     height: 36px; padding: 0 16px; border-radius: 999px;
     display: inline-flex; align-items: center;
     font-size: 0.88rem; font-weight: 600;
@@ -303,6 +304,10 @@ kbd {
     .nav-search { width: 38px; justify-content: center; padding: 0; }
     .nav-inner { gap: 12px; }
 }
+@media (max-width: 420px) {
+    .nav-inner, .nav-actions { gap: 6px; }
+    .nav-signin { padding: 0 13px; }
+}
 
 /* ===== Footer ============================================================ */
 
@@ -313,7 +318,8 @@ kbd {
 }
 .footer-inner { display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: end; }
 .footer-note { margin: 12px 0 0; color: var(--ink-3); font-size: 0.88rem; max-width: 46ch; }
-.footer-links { display: flex; gap: 24px; color: var(--ink-2); font-size: 0.92rem; }
+.footer-links [hidden] { display: none; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 14px 24px; color: var(--ink-2); font-size: 0.92rem; }
 .footer-links button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .footer-links button:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .footer-links a:hover, .footer-links button:hover { color: var(--ink); } }

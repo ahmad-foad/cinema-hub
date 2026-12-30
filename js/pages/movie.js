@@ -8,6 +8,7 @@ import { scoresHTML } from "../ui/scores.js";
 import { mountChrome } from "../ui/chrome.js";
 import { spring } from "../motion.js";
 import { mountCast } from "../ui/cast.js";
+import { wireShareButton } from "../ui/share.js";
 import { imdbOf } from "../people.js";
 import { collectionsWith } from "../collections.js";
 import { applyHead, filmHead } from "../page-head.js";
@@ -260,37 +261,10 @@ function wireShare(t) {
     const button = $("share-btn");
     if (!button || button.dataset.wired) return;
     button.dataset.wired = "1";
-    const label = button.querySelector("span");
-    let timer;
     button.hidden = false;
-    button.addEventListener("click", async () => {
-        const url = `${location.origin}/movie.html?id=${t.id}`;
-        const data = { title: `${t.title} — Movie Night`, text: `Watch ${t.title} tonight?`, url };
-        if (navigator.share && navigator.canShare?.(data) !== false && matchMedia("(pointer: coarse)").matches) {
-            try { await navigator.share(data); } catch { /* closed the sheet */ }
-            return;
-        }
-        label.textContent = (await copyText(url)) ? "Link copied" : "Copy failed";
-        clearTimeout(timer);
-        timer = setTimeout(() => { label.textContent = "Share"; }, 2000);
-    });
+    wireShareButton(button, () => ({ title: `${t.title} — Movie Night`, text: `Watch ${t.title} tonight?`, url: `${location.origin}/movie.html?id=${t.id}` }));
 }
 
-async function copyText(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        // Older browsers, or the clipboard API refused: copy through a hidden field.
-        const field = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
-        field.style.cssText = "position:fixed;opacity:0;pointer-events:none";
-        document.body.append(field);
-        field.select();
-        const ok = document.execCommand("copy");
-        field.remove();
-        return ok;
-    }
-}
 
 // Seen it: rate 1-5 stars and keep a short note, Letterboxd-style. Lives in the profile diary.
 function wireSeen(t) {

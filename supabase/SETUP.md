@@ -33,3 +33,14 @@ Never use the **service_role** or **secret** key. The site refuses it anyway.
 ## 5. Tell Claude "done"
 Don't paste the values into the chat. Claude reads them from the file, tests real syncing between two
 "devices", and then pushes the site.
+
+## Upgrade 2: watch parties, lists and account recovery
+
+These need one more paste, once. Until you do it the website simply keeps those parts hidden.
+
+1. Open your project on supabase.com and click **SQL Editor** in the left bar, then **New query**.
+2. Open `supabase/upgrade-2.sql`, copy all of it, and paste it into the empty box.
+3. Click **Run**. If Supabase warns that the query changes things, that is expected: confirm it.
+4. You should see `Movie Night upgrade 2 is installed.` Watch parties, lists and recovery codes switch on by themselves the next time a page loads.
+
+It is safe to run twice, and it does not touch anyone's saved films. If it stops with an error, nothing was changed: copy the error text and ask for help with it.

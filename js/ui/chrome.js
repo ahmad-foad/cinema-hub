@@ -4,6 +4,7 @@
 //   mountChrome()   renders into <header id="site-nav"> and <footer id="site-footer"> if present.
 
 import { mountSearch } from "./search.js";
+import { showCloudLinks } from "../cloud.js";
 
 const icons = {
     search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>`,
@@ -52,6 +53,7 @@ function footerHTML() {
         <nav class="footer-links" aria-label="Explore">
             <a href="/top250.html">Top 250</a>
             <a href="/collections.html">Collections</a>
+            <a href="/party.html" data-needs-cloud hidden>Watch party</a>
             <a href="/about-us.html">About</a>
         </nav>
         <nav class="footer-links" aria-label="Contact">
@@ -121,5 +123,6 @@ export function mountChrome() {
         footer.classList.add("site-footer");
         footer.innerHTML = footerHTML();
         wirePrivateContacts(footer);
+        showCloudLinks(footer);
     }
 }

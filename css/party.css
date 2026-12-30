@@ -1,0 +1,135 @@
+/* ===== Watch party ======================================================== */
+
+.party { max-width: 1040px; }
+.party > * { animation: party-in 440ms var(--ease-out) both; }
+.party > :nth-child(2) { animation-delay: 60ms; }
+.party > :nth-child(n + 3) { animation-delay: 110ms; }
+@keyframes party-in { from { opacity: 0; transform: translateY(10px); } }
+
+.party-title { margin: 10px 0 0; font-size: clamp(2.8rem, 8vw, 5.4rem); line-height: 0.98; text-wrap: balance; }
+.party-title:focus { outline: none; }
+.party-title em { color: var(--amber); }
+.party-lede { margin: 18px 0 0; max-width: 54ch; color: var(--ink-2); font-size: 1.06rem; line-height: 1.55; }
+.party-lede b { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.party [hidden] { display: none; }
+.party .btn:disabled { opacity: 0.5; cursor: default; box-shadow: none; }
+
+.party-poster {
+    position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 2 / 3;
+    border-radius: 16px; overflow: hidden; background: var(--surface-2);
+}
+.party-poster img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.party-poster b { padding: 14px; text-align: center; font: 400 1.3rem/1.15 var(--font-display); }
+.party-name { display: block; margin-top: 12px; font-weight: 600; line-height: 1.25; }
+
+/* ----- Start ----- */
+.party-slots, .party-choices {
+    list-style: none; margin: clamp(28px, 5vw, 44px) 0 24px; padding: 0; border: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 210px)); gap: 24px 18px;
+}
+.party-slot.is-new { animation: party-drop 320ms var(--ease-out); }
+@keyframes party-drop { from { opacity: 0; transform: scale(0.94); } }
+.party-add {
+    align-content: center; gap: 10px; color: var(--ink-2); font: 500 0.95rem/1 var(--font-ui); cursor: pointer;
+    background: color-mix(in oklab, var(--ink) 4%, transparent);
+    border: 1.5px dashed color-mix(in oklab, var(--ink) 24%, transparent);
+    transition: transform 160ms var(--ease-out), border-color 160ms ease, color 160ms ease;
+}
+.party-add svg { width: 26px; height: 26px; }
+.party-add:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .party-add:hover { color: var(--ink); border-color: var(--amber); } }
+.party-remove {
+    position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 44px; height: 44px;
+    color: #fff; background: none;
+}
+.party-remove::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: rgb(8 9 12 / 0.7); }
+.party-remove svg { position: relative; width: 16px; height: 16px; }
+
+.party-send { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 24px; }
+.party-field { display: grid; gap: 8px; color: var(--ink-2); font: 500 0.88rem/1 var(--font-ui); }
+.party-field input, .party-link input {
+    height: 48px; width: min(100%, 260px); padding: 0 18px; border: 1px solid var(--hairline); border-radius: 24px;
+    background: color-mix(in oklab, var(--ink) 5%, transparent); color: var(--ink); font: 400 1rem/1 var(--font-ui);
+}
+.party-field input:focus-visible, .party-link input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.party-error { min-height: 1.5em; margin: 12px 0 0; color: #ff8a7a; }
+html.light .party-error { color: #b3261e; }
+
+/* ----- Vote ----- */
+.party-link { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.party-link input { flex: 0 1 380px; width: auto; min-width: 0; color: var(--ink-2); text-overflow: ellipsis; }
+.party-choice { animation: party-in 440ms var(--ease-out) calc(110ms + var(--i) * 50ms) both; }
+.party-choice label { display: block; cursor: pointer; }
+.party-choice input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.party-choice .party-poster { transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.party-choice .party-poster img { transition: filter 200ms ease; }
+.party-choice label:active .party-poster { transform: scale(0.97); }
+.party-choice input:checked ~ .party-poster { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--amber), 0 22px 60px -16px color-mix(in oklab, var(--amber) 60%, transparent); }
+.party-choice input:focus-visible ~ .party-poster { outline: 2px solid var(--ink); outline-offset: 8px; }
+/* Once you've chosen, the others step back. */
+.party-choices:has(input:checked) input:not(:checked) ~ .party-poster img { filter: brightness(0.55) saturate(0.7); }
+.party-tick {
+    position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--amber); color: var(--amber-ink); opacity: 0; transform: scale(0.8);
+    transition: opacity 140ms ease, transform 200ms var(--ease-out);
+}
+.party-tick svg { width: 20px; height: 20px; stroke-width: 3; }
+input:checked ~ .party-poster .party-tick { opacity: 1; transform: none; }
+.party-facts { display: block; margin-top: 4px; color: var(--ink-3); font-size: 0.88rem; }
+.party-choice a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); font-size: 0.9rem; text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 4px; }
+
+.party-room { margin-top: 34px; padding-top: 26px; border-top: 1px solid var(--hairline); color: var(--ink-2); }
+.party-room p { margin: 0; }
+.party-voters { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; padding: 0; }
+.party-voters li {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 15px 0 11px; border-radius: 18px;
+    background: color-mix(in oklab, var(--ink) 7%, transparent); color: var(--ink); font-weight: 500; font-size: 0.92rem; overflow-wrap: anywhere;
+}
+.party-voters svg { width: 15px; height: 15px; color: var(--amber); stroke-width: 3; }
+.party-voters .is-new { animation: party-drop 280ms var(--ease-out); }
+
+/* ----- The reveal ----- */
+.party-result { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: clamp(28px, 5vw, 60px); align-items: start; }
+.party-winner .party-poster {
+    opacity: 0.2; transform: scale(0.94); filter: brightness(0.35);
+    transition: opacity 420ms var(--ease-out), transform 600ms var(--ease-drawer), filter 900ms var(--ease-out), box-shadow 900ms var(--ease-out);
+}
+.party-result.is-lit .party-winner .party-poster {
+    opacity: 1; transform: none; filter: none;
+    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.8), 0 16px 110px -10px color-mix(in oklab, var(--glow) 70%, transparent);
+}
+/* The name waits until you can see the poster. */
+.party-verdict > * { opacity: 0; transform: translateY(12px); transition: opacity 440ms var(--ease-out), transform 440ms var(--ease-out); }
+.is-lit .party-verdict > * { opacity: 1; transform: none; transition-delay: 380ms; }
+.is-lit .party-verdict > :nth-child(n + 3) { transition-delay: 460ms; }
+.is-lit .party-verdict > :nth-child(n + 5) { transition-delay: 560ms; }
+.party-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 0; }
+.party-tally { list-style: none; margin: 38px 0 0; padding: 0; display: grid; gap: 20px; }
+.party-tally li { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; color: var(--ink-2); }
+.party-tally .is-winner { color: var(--ink); font-weight: 600; }
+.party-tally-count { font-variant-numeric: tabular-nums; }
+.party-tally-bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: color-mix(in oklab, var(--ink) 9%, transparent); overflow: hidden; }
+.party-tally-bar i { display: block; height: 100%; border-radius: inherit; background: color-mix(in oklab, var(--ink) 40%, transparent); transform-origin: left; transform: scaleX(0); transition: transform 700ms var(--ease-out) 640ms; }
+.is-lit .party-tally-bar i { transform: scaleX(var(--size)); }
+.is-winner .party-tally-bar i { background: var(--amber); }
+.party-tally small { grid-column: 1 / -1; color: var(--ink-3); font-weight: 400; font-size: 0.88rem; overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+    .party-slots, .party-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 10px; }
+    .party-choices[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .party-poster { border-radius: 12px; }
+    .party-name { margin-top: 9px; font-size: 0.88rem; }
+    .party-facts, .party-choice a { font-size: 0.8rem; }
+    .party-add span { font-size: 0.82rem; }
+    .party-field { flex: 1 1 100%; }
+    .party-field input { width: 100%; }
+    .party-send .btn, .party-link .btn { flex: 1 1 100%; justify-content: center; }
+    .party-link input { flex: 1 1 100%; }
+    .party-result { grid-template-columns: 1fr; }
+    .party-winner { max-width: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .party > *, .party-choice, .party-slot.is-new, .party-voters .is-new { animation: fade-only 200ms ease both; }
+    .party-winner .party-poster, .party-verdict > * { transform: none; }
+    .party-tally-bar i { transition: none; }
+}

@@ -2,7 +2,8 @@
 // Titles already in the catalog match instantly; OMDb results stream in underneath.
 //
 // Interface:
-//   mountSearch(triggerButton)
+//   mountSearch(triggerButton)            the site's search: choosing a title opens its page
+//   openFilmFinder({ label, onPick })     the same palette, but choosing calls onPick({ id, title, year, type, poster })
 
 import { search, peekTitle, posterAt } from "../omdb.js";
 import { allIds } from "../catalog.js";
@@ -11,7 +12,7 @@ import { escape, detailsUrl } from "./cards.js";
 function rowHTML(hit, index) {
     const poster = posterAt(hit.poster, 120);
     return `
-    <li role="option" id="hit-${index}" data-href="${detailsUrl(hit.id)}" aria-selected="false">
+    <li role="option" id="hit-${index}" aria-selected="false">
         <span class="hit-thumb">${poster ? `<img src="${escape(poster)}" alt="" loading="lazy">` : ""}</span>
         <span class="hit-text">
             <span class="hit-title">${escape(hit.title)}</span>
@@ -20,18 +21,20 @@ function rowHTML(hit, index) {
     </li>`;
 }
 
-export function mountSearch(trigger) {
+let uses = 0;
+function createPalette({ label, placeholder, onPick }) {
+    const listId = `palette-results-${++uses}`;
     const dialog = document.createElement("dialog");
     dialog.className = "palette";
-    dialog.setAttribute("aria-label", "Search titles");
+    dialog.setAttribute("aria-label", label);
     dialog.innerHTML = `
         <div class="palette-field">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-            <input type="search" placeholder="Search films and series" autocomplete="off" spellcheck="false"
-                   role="combobox" aria-expanded="true" aria-controls="palette-results" aria-autocomplete="list">
+            <input type="search" placeholder="${placeholder}" autocomplete="off" spellcheck="false"
+                   role="combobox" aria-expanded="true" aria-controls="${listId}" aria-autocomplete="list">
             <kbd>esc</kbd>
         </div>
-        <ul class="palette-results" id="palette-results" role="listbox"></ul>
+        <ul class="palette-results" id="${listId}" role="listbox"></ul>
         <p class="palette-status" aria-live="polite"></p>`;
     document.body.append(dialog);
 
@@ -102,8 +105,7 @@ export function mountSearch(trigger) {
     }
 
     function go(index) {
-        const li = results.children[index];
-        if (li) location.href = li.dataset.href;
+        if (hits[index]) onPick(hits[index], dialog);
     }
 
     input.addEventListener("input", update);
@@ -125,6 +127,15 @@ export function mountSearch(trigger) {
         if (event.target === dialog) dialog.close();
     });
 
+    return { dialog, open };
+}
+
+export function mountSearch(trigger) {
+    const { open } = createPalette({
+        label: "Search titles", placeholder: "Search films and series",
+        onPick: (hit) => { location.href = detailsUrl(hit.id); },
+    });
+
     trigger?.addEventListener("click", () => open());
     addEventListener("keydown", (event) => {
         const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
@@ -133,4 +144,13 @@ export function mountSearch(trigger) {
             open({ instant: true });
         }
     });
+}
+
+export function openFilmFinder({ label, onPick }) {
+    const { dialog, open } = createPalette({
+        label, placeholder: label,
+        onPick: (hit) => { dialog.close(); onPick(hit); },
+    });
+    dialog.addEventListener("close", () => setTimeout(() => dialog.remove(), 200));
+    open();
 }

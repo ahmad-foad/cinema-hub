@@ -4,6 +4,7 @@ import { paletteOf, setAmbient } from "../ambient.js";
 import { skeletonHTML, bindCards, detailsUrl, escape } from "../ui/cards.js";
 import { shelfHTML, fillShelf, mountShelf } from "../ui/shelf.js";
 import { enhanceRail } from "../ui/rail.js";
+import { showCloudLinks } from "../cloud.js";
 import { collections } from "../collections.js";
 import { collectionCardHTML, fillCollectionCards } from "../ui/collection-card.js";
 import { scoresHTML } from "../ui/scores.js";
@@ -185,12 +186,25 @@ function startCollections() {
     near.observe(row);
 }
 
+function partyPromoHTML() {
+    return `
+    <a class="top-promo party-promo" href="/party.html" data-needs-cloud hidden>
+        <span class="party-promo-votes" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="top-promo-copy">
+            <span class="eyebrow">Watch party</span>
+            <span class="display top-promo-title">Can’t agree? Vote.</span>
+            <span class="top-promo-note">Choose a few films, send one link, and reveal the winner together.</span>
+        </span>
+        <span class="top-promo-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></span>
+    </a>`;
+}
+
 function startShelves() {
     const [first, second, ...rest] = shelves;
     const saved = window.Auth?.getWatchlist() || [];
     const yourList = saved.length ? { id: "your-list", title: "Your list", note: "Saved for later", ids: saved } : null;
     const personal = [yourList, becauseYouSaved(saved), recentlyViewed()].filter(Boolean);
-    browse.innerHTML = [...personal.map(shelfHTML), shelfHTML(first), shelfHTML(second), doubleBillHTML(), topPromoHTML(), collectionsHTML(), ...rest.map(shelfHTML)]
+    browse.innerHTML = [...personal.map(shelfHTML), shelfHTML(first), shelfHTML(second), doubleBillHTML(), topPromoHTML(), collectionsHTML(), partyPromoHTML(), ...rest.map(shelfHTML)]
         .join("");
     bindCards(browse, { ambient: true });
     for (const shelf of personal) mountShelf($(shelf.id), shelf.ids);
@@ -199,6 +213,7 @@ function startShelves() {
         mountShelf($(shelf.id), shelf.ids);
     }
     startCollections();
+    showCloudLinks(browse);
     fillShelf(document.querySelector(".double-bill"), doubleBill.ids);
 }
 

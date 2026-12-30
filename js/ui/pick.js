@@ -14,6 +14,7 @@ import { detailsUrl, escape } from "./cards.js";
 import { scoresHTML } from "./scores.js";
 import { paletteOf } from "../ambient.js";
 import { loadTop } from "../top-list.js";
+import { showCloudLinks } from "../cloud.js";
 import { COMPANY, TIMES, MOODS, matches, pick, reasonsFor, tasteFrom, tuned, tunesFor, minutesOf } from "../picker.js";
 
 const STORE = "cinemaHub.pick";
@@ -178,6 +179,7 @@ function resultHTML({ t, fit, reasons, others, tunes, saved, hasPrevious }) {
         <button type="button" class="pick-chip is-main" data-again>${icons.again}<span>Another one</span></button>
         ${tunes.map((k) => `<button type="button" class="pick-chip" data-tune="${k}">${TUNES[k]}</button>`).join("")}
         <button type="button" class="pick-chip" data-seen>Seen it</button>
+        <a class="pick-chip" href="/party.html?films=${[t, ...others].map((o) => o.id).join(",")}" data-needs-cloud hidden>Let friends vote</a>
         ${hasPrevious ? `<button type="button" class="pick-chip" data-previous>Previous pick</button>` : ""}
     </div>
     ${others.length ? `
@@ -307,6 +309,7 @@ function build() {
             hasPrevious: history.length > 0,
         });
         show("result");
+        showCloudLinks(result);
 
         // The light comes up once there is a poster to light.
         const poster = result.querySelector(".pick-poster");
