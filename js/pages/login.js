@@ -1,7 +1,10 @@
 import { mountPosterWall } from "../ui/poster-wall.js";
 import { cloudLogin } from "../sync.js";
+import { showCloudLinks } from "../cloud.js";
 
 mountPosterWall(document.querySelector(".poster-wall"));
+
+showCloudLinks(document);
 
 const loginForm = document.getElementById("login-form");
 const error = document.getElementById("form-error");

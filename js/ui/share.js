@@ -2,6 +2,7 @@
 //
 // Interface:
 //   shareLink({ title, text, url }) -> Promise<"shared" | "copied" | "failed">
+//   copyText(text) -> Promise<boolean>
 //   wireShareButton(button, getData)   the label (its <span>) says "Link copied" for two seconds
 
 export async function shareLink(data) {
@@ -25,7 +26,7 @@ export function wireShareButton(button, getData) {
     });
 }
 
-async function copyText(text) {
+export async function copyText(text) {
     try {
         await navigator.clipboard.writeText(text);
         return true;

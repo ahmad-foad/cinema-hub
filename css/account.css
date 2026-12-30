@@ -1,0 +1,42 @@
+/* ===== Your account (profile) ============================================ */
+
+.account-rows { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--hairline); }
+.account-row { display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; padding: 20px 0; border-bottom: 1px solid var(--hairline); }
+.account-row h3 { margin: 0; font: 600 1.02rem/1.3 var(--font-ui); }
+.account-row p { margin: 4px 0 0; max-width: 56ch; color: var(--ink-2); font-size: 0.93rem; line-height: 1.5; }
+.account-row .btn { flex: none; height: 44px; }
+.account-done { min-height: 1.5em; margin: 16px 0 0; color: var(--ink-2); }
+
+.account-dialog {
+    width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 30px; border: 0; border-radius: 24px; overflow: auto;
+    color: var(--ink); background: color-mix(in oklab, var(--surface) 92%, transparent);
+    backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%);
+    box-shadow: 0 40px 100px -20px rgb(0 0 0 / 0.6), inset 0 0 0 1px var(--glass-edge);
+    transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out), overlay 240ms allow-discrete, display 240ms allow-discrete;
+}
+.account-dialog:not([open]) { opacity: 0; transform: scale(0.98); transition-duration: 160ms; }
+@starting-style { .account-dialog[open] { opacity: 0; transform: scale(0.96) translateY(8px); } }
+.account-dialog::backdrop { background: rgb(4 4 6 / 0.6); transition: opacity 240ms ease, overlay 240ms allow-discrete, display 240ms allow-discrete; }
+.account-dialog:not([open])::backdrop { opacity: 0; }
+@starting-style { .account-dialog[open]::backdrop { opacity: 0; } }
+.account-dialog h2 { margin: 0; font: 400 2.1rem/1.05 var(--font-display); }
+.account-dialog form > p { margin: 12px 0 0; color: var(--ink-2); line-height: 1.5; }
+.account-field { display: grid; gap: 8px; margin-top: 20px; color: var(--ink-2); font: 500 0.9rem/1.2 var(--font-ui); }
+.account-field input {
+    height: 50px; padding: 0 18px; border: 1px solid var(--hairline); border-radius: 25px;
+    background: color-mix(in oklab, var(--ink) 5%, transparent); color: var(--ink); font: 400 1rem/1 var(--font-ui);
+}
+.account-field input:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.account-dialog .account-error { min-height: 1.5em; color: #ff8a7a; }
+html.light .account-dialog .account-error { color: #b3261e; }
+.account-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.btn-danger { background: #c2362b; color: #fff; }
+.account-dialog .btn:disabled { opacity: 0.55; }
+
+@media (max-width: 640px) {
+    .account-row { flex-direction: column; align-items: flex-start; }
+    .account-dialog { padding: 24px 20px; }
+    .account-buttons .btn { flex: 1; justify-content: center; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .account-dialog, .account-dialog:not([open]) { transform: none; } }
+@media (prefers-reduced-transparency: reduce) { .account-dialog { background: var(--surface); backdrop-filter: none; } }

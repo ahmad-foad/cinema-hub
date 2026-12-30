@@ -27,6 +27,7 @@ const WORDS = {
     sign_in: "Sign in again to do that.",
     wrong_password: "That isn’t your password.",
     weak_password: "Use at least 8 characters.",
+    same_password: "That’s already your password. Choose a new one.",
 };
 
 export class CloudError extends Error {

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Import your films — Movie Night</title>
+    <meta name="robots" content="noindex">
+    <meta name="description" content="Bring your ratings and watchlist from Letterboxd or IMDb to Movie Night.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Movie Night">
+    <meta property="og:title" content="Bring your films to Movie Night">
+    <meta property="og:description" content="Your ratings and watchlist from Letterboxd or IMDb, in one go.">
+    <meta property="og:image" content="https://cinema-hub-beta.vercel.app/images/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#08090c">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Movie Night">
+    <link rel="icon" href="./images/discord.svg">
+    <script src="./js/theme.js"></script>
+    <script src="./js/auth.js"></script>
+    <script>if (!Auth.currentUser()) location.replace("/login.html?next=/import.html");</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/pages.css">
+    <link rel="stylesheet" href="./css/import.css">
+</head>
+<body>
+    <div class="ambient" aria-hidden="true"></div>
+    <header id="site-nav"></header>
+
+    <main class="page import">
+        <p class="eyebrow">Import</p>
+        <h1 class="display">Bring your films <em>with you</em></h1>
+        <p class="import-lede">Already keep a diary somewhere else? Get your file from there, drop it here, and your ratings, dates and watchlist come along. Nothing is added until you’ve seen the list.</p>
+
+        <div class="import-how">
+            <section>
+                <h2>From Letterboxd</h2>
+                <ol><li>Open <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Settings, then Data</a>.</li><li>Choose Export your data.</li><li>Drop the ZIP file here, as it is.</li></ol>
+            </section>
+            <section>
+                <h2>From IMDb</h2>
+                <ol><li>Open <a href="https://www.imdb.com/list/ratings" target="_blank" rel="noopener">Your ratings</a> and choose Export.</li><li>Collect it from <a href="https://www.imdb.com/exports/" target="_blank" rel="noopener">your exports</a>. Do the same for your watchlist.</li><li>Drop the CSV files here.</li></ol>
+            </section>
+        </div>
+
+        <div class="import-drop" id="import-drop">
+            <p>Drop your file here</p>
+            <label><input type="file" id="import-file" accept=".zip,.csv,.json" multiple><span class="btn btn-primary">Choose a file</span></label>
+            <p><small>The file is read on your own device. To recognise Letterboxd films, their titles are looked up on Wikidata.</small></p>
+        </div>
+        <p class="import-status" id="import-status" role="status"></p>
+        <section class="import-review" id="import-review" aria-label="What we found" hidden></section>
+    </main>
+
+    <footer id="site-footer"></footer>
+    <script type="module" src="./js/pages/import.js"></script>
+</body>
+</html>

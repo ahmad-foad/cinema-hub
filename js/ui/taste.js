@@ -25,7 +25,7 @@ export function tasteOf(entries, titles) {
 
     const genres = tally((t) => t.genres || [])
         .slice(0, 4)
-        .map(([name, n]) => ({ name, share: n / rated.length }));
+        .map(([name, n]) => ({ name, share: n / rated.filter((e) => e.title.genres?.length).length }));
     const decade = tally((t) => {
         const year = parseInt(t.year, 10);
         return year ? [`${Math.floor(year / 10) * 10}s`] : [];

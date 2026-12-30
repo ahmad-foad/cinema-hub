@@ -7,7 +7,7 @@
 // Screens with nothing to say (no favourite director, too few films for a busy month) are left out.
 // With reduced motion nothing moves on by itself.
 
-import { posterAt } from "../omdb.js";
+import { getTitles, posterAt } from "../omdb.js";
 import { diaryYears, recapYear, yearSummary } from "../year.js";
 import { drawYearCard } from "./year-card.js";
 import { escape, detailsUrl } from "./cards.js";
@@ -170,14 +170,25 @@ export async function openRecap({ name, entries, titles }) {
         if (stage.querySelector("[data-card]")) showCard();
     }
 
-    function load(year) {
+    // Imported films may have no poster yet: fetch the few this year's screens will show, then redraw.
+    async function fillIn(year) {
+        const shown = [...summary.top.map((x) => x.title), summary.best?.title, ...(summary.director?.titles || []).slice(0, 6)];
+        const ids = [...new Set(shown.filter((t) => t?.partial).map((t) => t.id))];
+        if (!ids.length) return;
+        const full = new Map((await getTitles(ids)).map((t) => [t.id, t]));
+        titles = titles.map((t) => full.get(t.id) || t);
+        if (full.size && summary.year === year && dialog.isConnected) load(year, at);
+    }
+
+    function load(year, from = 0) {
         summary = yearSummary(entries, titles, year);
         screens = screensFor(summary, name, years);
         URL.revokeObjectURL(cardUrl);
         cardUrl = "";
         progress.innerHTML = screens.map(() => "<i><b></b></i>").join("");
-        at = 0;
-        show(0);
+        at = from;
+        show(from);
+        fillIn(year);
     }
 
     // The card is drawn once per year, then kept while the recap is open.

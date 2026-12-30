@@ -1,4 +1,4 @@
-/* Sign in / register. Same glass card and notched tab as before, refined. */
+/* Sign in / register / reset password. Same glass card and notched tab as before, refined. */
 
 * {
     margin: 0;
@@ -280,3 +280,7 @@ a:hover {
     .login_box, .login_box.is-shaking { animation: none; }
     .label { transition: none; }
 }
+
+[hidden] { display: none !important; }
+.auth-help { margin: 4px 4px 0; color: rgb(246 242 234 / 0.75); }
+.forgott a { text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 4px; }

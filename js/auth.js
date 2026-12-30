@@ -152,7 +152,8 @@
         },
 
         // Signing in on a new device: create (or refresh) this account here, then start a session.
-        async adoptUser({ username, firstName, lastName }, password, remember) {
+        // `cloud` marks an account the cloud knows, so an old password can't open it here once it's changed there.
+        async adoptUser({ username, firstName, lastName, cloud }, password, remember) {
             const key = normalize(username);
             const users = read(USERS_KEY, {});
             users[key] = {
@@ -160,6 +161,7 @@
                 firstName: String(firstName || users[key]?.firstName || "").trim(),
                 lastName: String(lastName || users[key]?.lastName || "").trim(),
                 password: await hashPassword(key, password),
+                ...(cloud || users[key]?.cloud ? { cloud: true } : {}),
             };
             write(USERS_KEY, users);
             localStorage.removeItem(SESSION_KEY);
@@ -169,6 +171,46 @@
 
         hasLocalUser(username) {
             return Boolean(read(USERS_KEY, {})[normalize(username)]);
+        },
+
+        isCloudUser(username) {
+            return Boolean(read(USERS_KEY, {})[normalize(username)]?.cloud);
+        },
+
+        markCloudUser(username) {
+            const users = read(USERS_KEY, {});
+            const user = users[normalize(username)];
+            if (!user || user.cloud) return;
+            user.cloud = true;
+            write(USERS_KEY, users);
+        },
+
+        // Is this the signed-in user's password, as far as this browser knows?
+        async checkPassword(password) {
+            const user = this.currentUser();
+            return Boolean(user) && read(USERS_KEY, {})[user.key].password === (await hashPassword(user.key, password));
+        },
+
+        // "Remember me" was ticked.
+        isRemembered() {
+            return !sessionStorage.getItem(SESSION_KEY) && Boolean(localStorage.getItem(SESSION_KEY));
+        },
+
+        // Deletes the signed-in user and everything of theirs from this browser.
+        removeUser() {
+            const user = this.currentUser();
+            if (!user) return;
+            quiet = true;
+            try {
+                for (const key of [USERS_KEY, WATCHLIST_KEY, DIARY_KEY, HISTORY_KEY, DIRTY_KEY]) {
+                    const all = read(key, {});
+                    delete all[user.key];
+                    write(key, all);
+                }
+            } finally {
+                quiet = false;
+            }
+            this.logout();
         },
 
         // Diary: titles you've seen, with 1-5 stars and an optional short note.
@@ -191,10 +233,30 @@
             const stars = Math.round(Number(rating));
             if (!user || !id || !(stars >= 1 && stars <= 5)) return null;
             const all = read(DIARY_KEY, {});
-            const entry = { rating: stars, note: String(note || "").trim().slice(0, 140), at: new Date().toISOString() };
+            const film = all[user.key]?.[String(id)]?.film; // what an import knew about it
+            const entry = { rating: stars, note: String(note || "").trim().slice(0, 140), at: new Date().toISOString(), ...(film ? { film } : {}) };
             (all[user.key] ||= {})[String(id)] = entry;
             write(DIARY_KEY, all);
             return entry;
+        },
+
+        // From an import: only adds, never replaces what's already there. All or nothing; false when storage is full.
+        importEntries({ diary = {}, watchlist = [] }) {
+            const user = this.currentUser();
+            if (!user) return false;
+            const before = [localStorage.getItem(DIARY_KEY), localStorage.getItem(WATCHLIST_KEY)];
+            try {
+                const diaries = read(DIARY_KEY, {});
+                diaries[user.key] = { ...diary, ...(diaries[user.key] || {}) };
+                write(DIARY_KEY, diaries);
+                const lists = read(WATCHLIST_KEY, {});
+                lists[user.key] = [...new Set([...(lists[user.key] || []), ...watchlist])];
+                write(WATCHLIST_KEY, lists);
+                return true;
+            } catch {
+                [DIARY_KEY, WATCHLIST_KEY].forEach((key, i) => (before[i] === null ? localStorage.removeItem(key) : localStorage.setItem(key, before[i])));
+                return false;
+            }
         },
 
         removeEntry(id) {

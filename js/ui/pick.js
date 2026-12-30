@@ -9,6 +9,7 @@
 // Kept in localStorage "cinemaHub.pick": your last answers, recent picks, and titles you said you've seen.
 
 import { getTitle, getTitles, posterAt } from "../omdb.js";
+import { diaryTitles } from "../diary-titles.js";
 import { shelves, trailerFor } from "../catalog.js";
 import { detailsUrl, escape } from "./cards.js";
 import { scoresHTML } from "./scores.js";
@@ -65,7 +66,7 @@ function allTitles() {
 async function gather(onlySaved) {
     const savedIds = window.Auth?.getWatchlist?.() || [];
     const diary = window.Auth?.getDiary?.() || [];
-    const [base, mine, rated] = await Promise.all([allTitles(), onlySaved ? getTitles(savedIds) : [], getTitles(diary.map((e) => e.id))]);
+    const [base, mine, rated] = await Promise.all([allTitles(), onlySaved ? getTitles(savedIds.slice(0, 60)) : [], diaryTitles(diary)]); // (60: an imported list can be huge)
     const known = new Set(base.map((t) => t.id));
     const { recent, seen } = recall();
     return {

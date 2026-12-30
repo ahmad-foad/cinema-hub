@@ -59,6 +59,7 @@
                 <div><dt>Without an account</dt><dd>We don’t keep anything about you. Your theme, your last pick and some film details are remembered on your own device.</dd></div>
                 <div><dt>With an account</dt><dd>Your name and username, your list, your ratings and notes, and the titles you’ve opened. They’re stored with Supabase so they follow you to every device. Other visitors can’t see them.</dd></div>
                 <div><dt>Never</dt><dd>No email address, no ads, and nothing sold to anyone. Please don’t reuse a password from somewhere else.</dd></div>
+                <div data-needs-cloud hidden><dt>Your choice</dt><dd>On your profile you can download everything we keep about you, or delete your account and all of it.</dd></div>
             </dl>
         </section>
 
@@ -87,7 +88,9 @@
     <script type="module">
         import { mountChrome } from "./js/ui/chrome.js";
         import { openPick } from "./js/ui/pick.js";
+        import { showCloudLinks } from "./js/cloud.js";
         mountChrome();
+        showCloudLinks(document.querySelector("main"));
         document.querySelector(".about [data-pick]").addEventListener("click", () => openPick());
     </script>
 </body>

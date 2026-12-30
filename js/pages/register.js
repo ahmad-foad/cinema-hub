@@ -1,5 +1,6 @@
 import { mountPosterWall } from "../ui/poster-wall.js";
 import { cloudRegister } from "../sync.js";
+import { showCode } from "../ui/recovery-code.js";
 
 mountPosterWall(document.querySelector(".poster-wall"));
 
@@ -29,10 +30,21 @@ registerForm.addEventListener("submit", async (event) => {
         return;
     }
 
+    if (data.password.length < 8) {
+        showError("Use at least 8 characters for the password.");
+        document.getElementById("password").focus();
+        return;
+    }
+
+    const button = registerForm.querySelector(".input-submit");
+    button.disabled = true; // a second press would ask for the same username twice
     try {
-        await cloudRegister(data);
-        location.href = "/login.html?registered=1";
+        const code = await cloudRegister(data);
+        const next = () => { location.href = "/login.html?registered=1"; };
+        if (code) showCode(registerForm, { code, username: data.username, onDone: next });
+        else next();
     } catch (e) {
+        button.disabled = false;
         showError(e.message);
     }
 });

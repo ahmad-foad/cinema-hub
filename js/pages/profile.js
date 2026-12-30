@@ -2,6 +2,8 @@ import { getTitles } from "../omdb.js";
 import { cardHTML, skeletonHTML, bindCards } from "../ui/cards.js";
 import { mountChrome } from "../ui/chrome.js";
 import { cloudLogout, syncState } from "../sync.js";
+import { mountAccount } from "../ui/account.js";
+import { diaryTitles } from "../diary-titles.js";
 import { tasteOf, tasteHTML } from "../ui/taste.js";
 
 mountChrome();
@@ -18,6 +20,8 @@ $("sign-out").addEventListener("click", async () => {
     Auth.logout();
     location.href = "/login.html";
 });
+
+mountAccount($("account"));
 
 // Sync status under your name.
 syncState().then((state) => {
@@ -38,15 +42,38 @@ function whenWatched(iso) {
     return relative.format(Math.round(minutes / 1440), "day");
 }
 
+// Big (imported) lists come a page at a time, so the browser and the film database can keep up.
+const PAGE = 24;
+function fillGrid(grid, ids, toCards) {
+    let shown = 0;
+    const more = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-ghost grid-more", textContent: "Show more" });
+    async function next() {
+        const page = ids.slice(shown, shown + PAGE);
+        const first = !shown;
+        shown += page.length;
+        more.remove();
+        const holder = document.createElement("div");
+        holder.innerHTML = skeletonHTML(Math.min(page.length, 6));
+        const waiting = [...holder.children];
+        grid.append(...waiting);
+        const titles = await getTitles(page);
+        holder.innerHTML = titles.map(toCards).join("");
+        const cards = [...holder.children];
+        waiting.forEach((card) => card.remove());
+        grid.append(...cards);
+        if (!first) cards[0]?.focus({ preventScroll: true });
+        if (shown < ids.length) grid.after(more);
+    }
+    bindCards(grid, { ambient: true });
+    more.addEventListener("click", next);
+    return next();
+}
+
 async function renderSaved() {
     const ids = Auth.getWatchlist();
     if (!ids.length) return;
     $("saved-section").hidden = false;
-    const grid = $("saved-grid");
-    grid.innerHTML = skeletonHTML(Math.min(ids.length, 6));
-    const titles = await getTitles(ids);
-    grid.innerHTML = titles.map((t) => cardHTML(t)).join("");
-    bindCards(grid, { ambient: true });
+    fillGrid($("saved-grid"), ids, (t) => cardHTML(t));
 }
 renderSaved();
 
@@ -57,17 +84,13 @@ async function renderDiary() {
     $("diary-section").hidden = false;
     const average = entries.reduce((sum, e) => sum + e.rating, 0) / entries.length;
     $("diary-avg").textContent = `${entries.length} rated · average ${average.toFixed(1)}★`;
-    const grid = $("diary-grid");
-    grid.innerHTML = skeletonHTML(Math.min(entries.length, 6));
-    const titles = await getTitles(entries.map((e) => e.id));
     const byId = Object.fromEntries(entries.map((e) => [e.id, e]));
-    grid.innerHTML = titles.map((t) => {
+    fillGrid($("diary-grid"), entries.map((e) => e.id), (t) => {
         const e = byId[t.id];
         const stars = "★".repeat(e.rating) + "☆".repeat(5 - e.rating);
         return cardHTML(t, { note: e.note ? `${stars}  “${e.note}”` : stars });
-    }).join("");
-    grid.querySelectorAll(".poster-sub").forEach((sub) => sub.classList.add("diary-note"));
-    bindCards(grid, { ambient: true });
+    });
+    const titles = await diaryTitles(entries);
     wireRecap(entries, titles);
     const taste = tasteOf(entries, titles);
     if (taste) {

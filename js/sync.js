@@ -7,11 +7,18 @@
 //   cloudLogout()                        -> Promise<void>
 //   startSync()                          -> pulls the latest lists, then pushes every change (call once per page)
 //   syncState()                          -> Promise<"off" | "on" | "signed-out-of-cloud">
+//   cloudCall(name, args)                -> Promise<result>, a database function run as the signed-in user; throws CloudError
+//   changePassword(current, next)        -> Promise<void>, also signs out your other devices; throws CloudError
+//   resetPassword(username, code, next)  -> Promise<boolean>, false when the username and recovery code don't match
+//   deleteAccount(password)              -> Promise<void>, the account and all its data, here and in the cloud
+//
+// cloudRegister resolves to the new account's recovery code, or null where there isn't one.
 //
 // When sync is off, each of these just calls the old browser-only Auth, so nothing changes.
 // The browser copy stays the working copy: pages read it instantly, and this module keeps it in step with the cloud.
 
 import { SUPABASE_URL, SUPABASE_KEY } from "./sync-config.js";
+import { cloudReady, rpc, CloudError } from "./cloud.js";
 
 const TABLE = "movie_night_data";
 // Accounts use usernames, Supabase wants an email: each username gets a stand-in address that never receives mail.
@@ -118,11 +125,11 @@ async function pull(sb, userId) {
 /* ----- Accounts ----- */
 
 export async function cloudRegister(form) {
-    if (!syncEnabled) return Auth.register(form);
+    if (!syncEnabled) { await Auth.register(form); return null; }
     if (Auth.hasLocalUser(form.username)) throw new Error("Username already exists. Please choose a different username.");
     let sb;
     try { sb = await client(); } catch { throw new Error("Couldn’t reach the server. Check your connection and try again."); }
-    const { error } = await sb.auth.signUp({
+    const { data, error } = await sb.auth.signUp({
         email: emailFor(form.username),
         password: form.password,
         options: { data: { username: form.username.trim(), firstName: form.firstName.trim(), lastName: form.lastName.trim() } },
@@ -132,8 +139,15 @@ export async function cloudRegister(form) {
         if (/password/i.test(error.message)) throw new Error(error.message);
         throw new Error("Couldn’t create the account right now. Please try again.");
     }
+    // The account exists now, so a hiccup here must not look like a failed sign-up. The profile offers a code later.
+    let code = null;
+    if (data.session && await cloudReady()) {
+        code = (await sb.rpc("mn_recovery_new", { p_password: form.password }).then((r) => r.data, () => null)) || null;
+    }
     await sb.auth.signOut({ scope: "local" });
     await Auth.register(form);
+    Auth.markCloudUser(form.username);
+    return code;
 }
 
 export async function cloudLogin(username, password, remember) {
@@ -145,13 +159,16 @@ export async function cloudLogin(username, password, remember) {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if (!error && data.user) {
         const meta = data.user.user_metadata || {};
-        await Auth.adoptUser({ username: meta.username || username, firstName: meta.firstName, lastName: meta.lastName }, password, remember);
+        await Auth.adoptUser({ username: meta.username || username, firstName: meta.firstName, lastName: meta.lastName, cloud: true }, password, remember);
         await pull(sb, data.user.id);
         return true;
     }
     if (error && !/invalid|credentials|not confirmed/i.test(error.message)) {
         return Auth.login(username, password, remember); // Server trouble: still let them in here.
     }
+
+    // The cloud knows this account and says no: the password was changed, or the account was deleted, elsewhere.
+    if (Auth.isCloudUser(username)) return false;
 
     // Not in the cloud yet: an account made on this device before sync existed. Move it up.
     if (!(await Auth.login(username, password, remember))) return false;
@@ -161,7 +178,10 @@ export async function cloudLogin(username, password, remember) {
         password,
         options: { data: { username: user.username, firstName: user.firstName, lastName: user.lastName } },
     });
-    if (!up.error && up.data.session) await push(sb, up.data.user.id);
+    if (!up.error && up.data.session) {
+        Auth.markCloudUser(username);
+        await push(sb, up.data.user.id);
+    }
     return true;
 }
 
@@ -179,6 +199,56 @@ export async function syncState() {
     } catch {
         return "signed-out-of-cloud";
     }
+}
+
+/* ----- Looking after your account ----- */
+
+export async function cloudCall(name, args = {}) {
+    let sb;
+    try { sb = await client(); } catch { throw new CloudError("offline"); }
+    const { data: { session } } = await sb.auth.getSession();
+    if (!sameUser(session)) throw new CloudError("sign_in");
+    const { data, error } = await sb.rpc(name, args);
+    if (error) throw new CloudError(/fetch/i.test(error.message) ? "offline" : error.message);
+    return data;
+}
+
+const profileOf = ({ username, firstName, lastName }) => ({ username, firstName, lastName });
+
+export async function changePassword(current, next) {
+    if (next.length < 8) throw new CloudError("weak_password");
+    const user = Auth.currentUser();
+    if (!user) throw new CloudError("sign_in");
+    const state = await syncState();
+    if (state === "signed-out-of-cloud") throw new CloudError("sign_in");
+    if (state === "on") {
+        const sb = await client();
+        const check = await sb.auth.signInWithPassword({ email: emailFor(user.username), password: current });
+        if (check.error) throw new CloudError(/invalid|credentials/i.test(check.error.message) ? "wrong_password" : "failed");
+        const { error } = await sb.auth.updateUser({ password: next });
+        if (error) throw new CloudError(/different|same/i.test(error.message) ? "same_password" : /password/i.test(error.message) ? "weak_password" : "failed");
+        await sb.auth.signOut({ scope: "others" }).catch(() => {});
+    } else if (!(await Auth.checkPassword(current))) {
+        throw new CloudError("wrong_password");
+    }
+    await Auth.adoptUser(profileOf(user), next, Auth.isRemembered());
+}
+
+export async function resetPassword(username, code, next) {
+    if (next.length < 8) throw new CloudError("weak_password");
+    return rpc("mn_recovery_reset", { p_email: emailFor(username), p_code: code, p_password: next });
+}
+
+export async function deleteAccount(password) {
+    const state = await syncState();
+    if (state === "signed-out-of-cloud") throw new CloudError("sign_in");
+    if (state === "on") {
+        await cloudCall("mn_account_delete", { p_password: password });
+        await cloudLogout();
+    } else if (!(await Auth.checkPassword(password))) {
+        throw new CloudError("wrong_password");
+    }
+    Auth.removeUser();
 }
 
 /* ----- Keep in step while you browse ----- */
@@ -203,6 +273,7 @@ export async function startSync() {
     const { data } = await sb.auth.getSession();
     if (!sameUser(data.session)) return;
     userId = data.session.user.id;
+    Auth.markCloudUser(Auth.currentUser().username);
 
     await pull(sb, userId);
 

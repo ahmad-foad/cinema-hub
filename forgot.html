@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset your password — Movie Night</title>
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Movie Night">
+    <meta property="og:title" content="Movie Night — films worth your evening">
+    <meta property="og:description" content="Hand-picked films and series, sorted by mood, with trailers and every rating in one place. Free.">
+    <meta property="og:image" content="https://cinema-hub-beta.vercel.app/images/og-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://cinema-hub-beta.vercel.app/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#08090c">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/images/icons/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Movie Night">
+    <link rel="icon" href="./images/discord.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap">
+    <link rel="stylesheet" href="./login.css">
+    <link rel="stylesheet" href="./css/recovery.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+</head>
+
+<body>
+    <div class="poster-wall" aria-hidden="true"></div>
+    <a class="auth-brand" href="/"><span class="brand-dot" aria-hidden="true"></span>Movie<em>Night</em></a>
+    <div class="wrapper">
+        <form id="forgot-form" class="login_box">
+            <div class="login-header">
+                <span>Reset</span>
+            </div>
+            <p class="auth-help">Use the recovery code you were given with your account. It’s 20 letters and numbers.</p>
+            <div class="input_box">
+                <input type="text" id="username" name="username" class="input-field" autocomplete="username" required>
+                <label for="username" class="label">Username</label>
+                <i class="bx bx-user icon"></i>
+            </div>
+            <div class="input_box">
+                <input type="text" id="code" name="code" class="input-field" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+                <label for="code" class="label">Recovery code</label>
+                <i class="bx bx-key icon"></i>
+            </div>
+            <div class="input_box">
+                <input type="password" id="password" name="password" class="input-field" autocomplete="new-password" required>
+                <label for="password" class="label">New password</label>
+                <i class="bx bx-lock-alt icon"></i>
+            </div>
+            <p class="form-error" id="form-error" role="alert"></p>
+            <div class="input_box">
+                <button type="submit" class="input-submit">Set new password</button>
+            </div>
+            <div class="register">
+                <span>
+                    Remembered it? <a href="login.html">Login</a>
+                </span>
+            </div>
+        </form>
+    </div>
+    <script src="./js/auth.js"></script>
+    <script src="./js/pages/forgot.js" type="module"></script>
+</body>
+
+</html>

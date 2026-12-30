@@ -36,13 +36,13 @@
                 <span>Login</span>
             </div>
             <div class="input_box">
-                <input type="text" id="username" name="username" class="input-field" required>
+                <input type="text" id="username" name="username" class="input-field" autocomplete="username" required>
                 <label for="username" class="label">Username</label>
                 <i class="bx bx-user icon"></i>
 
             </div>
             <div class="input_box">
-                <input type="password" name="password" id="password" class="input-field" required>
+                <input type="password" name="password" id="password" class="input-field" autocomplete="current-password" required>
                 <label for="password" class="label">Password</label>
                 <i class="bx bx-lock-alt icon"></i>
                 <div class="remember-forgot">
@@ -50,8 +50,8 @@
                         <input type="checkbox" id="remember">
                         <label for="remember"> Remember me</label>
                     </div>
-                    <div class="forgott">
-                        
+                    <div class="forgott" data-needs-cloud hidden>
+                        <a href="forgot.html">Forgot password?</a>
                     </div>
                 </div>
                 <p class="form-error" id="form-error" role="alert"></p>
