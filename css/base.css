@@ -262,6 +262,22 @@ kbd {
     .nav-icon:hover, .nav-search:hover { background: color-mix(in oklab, var(--ink) 10%, transparent); color: var(--ink); }
 }
 
+.nav-pick {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 38px; padding: 0 15px 0 12px; border-radius: 999px;
+    font-size: 0.88rem; font-weight: 600; color: var(--amber); white-space: nowrap;
+    background: color-mix(in oklab, var(--amber) 13%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--amber) 32%, transparent);
+    transition: transform 160ms var(--ease-out), background-color 200ms ease;
+}
+.nav-pick svg { width: 17px; height: 17px; }
+.nav-pick:active { transform: scale(0.96); }
+@media (hover: hover) and (pointer: fine) { .nav-pick:hover { background: color-mix(in oklab, var(--amber) 22%, transparent); } }
+@media (max-width: 900px) {
+    .nav-pick { width: 38px; padding: 0; justify-content: center; }
+    .nav-pick span { display: none; }
+}
+
 .nav-avatar {
     display: grid; place-items: center;
     width: 36px; height: 36px; border-radius: 50%;

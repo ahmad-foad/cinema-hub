@@ -7,6 +7,7 @@ import { mountSearch } from "./search.js";
 
 const icons = {
     search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>`,
+    pick: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M11 3l2.1 6.1L19 11l-5.900 1.900L11 19l-2.100-6.100L3 11l5.900-1.900z"/><path fill="currentColor" stroke="none" d="M18.500 15.500l.8 2.200 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/></svg>`,
     moon: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>`,
     sun: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>`,
 };
@@ -33,6 +34,7 @@ function navHTML() {
             <button class="nav-search" type="button" data-open-search aria-label="Search titles">
                 ${icons.search}<span>Search</span><kbd>/</kbd>
             </button>
+            <button class="nav-pick" type="button" data-pick aria-label="Pick a film for me" title="Pick for me">${icons.pick}<span>Pick for me</span></button>
             <button class="nav-icon" type="button" data-theme-toggle></button>
             ${account}
         </div>
@@ -105,6 +107,8 @@ export function mountChrome() {
         addEventListener("scroll", onScroll, { passive: true });
         onScroll();
         mountSearch(nav.querySelector("[data-open-search]"));
+        // Loaded on demand: most visits to a page don't need it.
+        nav.querySelector("[data-pick]").addEventListener("click", () => import("./pick.js").then((m) => m.openPick()));
     }
     const footer = document.getElementById("site-footer");
     if (footer) {

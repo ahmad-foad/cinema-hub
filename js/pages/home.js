@@ -5,11 +5,18 @@ import { skeletonHTML, bindCards, detailsUrl, escape } from "../ui/cards.js";
 import { shelfHTML, fillShelf, mountShelf } from "../ui/shelf.js";
 import { scoresHTML } from "../ui/scores.js";
 import { mountChrome } from "../ui/chrome.js";
-import { mountPick } from "../ui/pick.js";
+import { mountPick, openPick } from "../ui/pick.js";
 import { spring, reducedMotion } from "../motion.js";
 
 mountChrome();
 mountPick(document.getElementById("pick-for-me"));
+
+// "/?pick" opens the picker (the installed app's shortcut); "/?pick=last" returns to your last pick after signing in.
+const wantsPick = new URLSearchParams(location.search).get("pick");
+if (wantsPick !== null) {
+    history.replaceState(null, "", "/");
+    openPick({ last: wantsPick === "last" });
+}
 
 const $ = (id) => document.getElementById(id);
 

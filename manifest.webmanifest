@@ -7,6 +7,10 @@
   "display": "standalone",
   "background_color": "#08090c",
   "theme_color": "#08090c",
+  "shortcuts": [
+    { "name": "Pick for me", "description": "One film for tonight", "url": "/?pick", "icons": [{ "src": "/images/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Top 250", "url": "/top250.html" }
+  ],
   "icons": [
     { "src": "/images/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/images/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

@@ -1,0 +1,276 @@
+/* "Pick for me" (js/ui/pick.js): a dark room, a few questions, then the light comes up on one film. */
+
+@property --pick-glow { syntax: "<color>"; inherits: true; initial-value: hsl(38 87% 62%); }
+
+.pick {
+    --pick-glow: var(--amber);
+    --pad: clamp(20px, 4vw, 36px);
+    width: min(600px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 0 var(--pad) var(--pad);
+    border: 0;
+    border-radius: 30px;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--ink) 22%, transparent) transparent;
+    color: var(--ink);
+    /* The room takes the colour of the mood, then of the film. */
+    background:
+        radial-gradient(70% 380px at 50% -80px, color-mix(in oklab, var(--pick-glow) var(--pick-strength, 32%), transparent), transparent 74%),
+        color-mix(in oklab, var(--bg) 86%, transparent);
+    backdrop-filter: blur(30px) saturate(160%);
+    -webkit-backdrop-filter: blur(30px) saturate(160%);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in oklab, var(--ink) 11%, transparent),
+        inset 0 1px 0 rgb(255 255 255 / 0.07),
+        0 50px 140px -40px color-mix(in oklab, var(--pick-glow) 45%, transparent),
+        0 40px 120px -30px rgb(0 0 0 / 0.8);
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 260ms var(--ease-out), transform 300ms var(--ease-out), --pick-glow 700ms ease,
+        overlay 300ms allow-discrete, display 300ms allow-discrete;
+}
+.pick[data-at="result"] { width: min(860px, calc(100vw - 24px)); }
+.pick:not([open]) { opacity: 0; transform: scale(0.97); transition-duration: 170ms; }
+@starting-style { .pick[open] { opacity: 0; transform: scale(0.95) translateY(10px); } }
+.pick::backdrop {
+    background: rgb(4 4 6 / 0.66);
+    backdrop-filter: blur(8px);
+    transition: opacity 300ms var(--ease-out), overlay 300ms allow-discrete, display 300ms allow-discrete;
+}
+.pick:not([open])::backdrop { opacity: 0; transition-duration: 170ms; }
+@starting-style { .pick[open]::backdrop { opacity: 0; } }
+html.light .pick { --pick-strength: 24%; }
+.pick [hidden] { display: none !important; }
+.pick h2:focus { outline: none; }
+
+/* ----- Bar ----- */
+.pick-bar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: 40px 1fr 40px;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 0 12px;
+}
+.pick-round {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    color: var(--ink-2);
+    background: color-mix(in oklab, var(--surface-2) 80%, transparent);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    transition: transform 140ms var(--ease-out), color 160ms ease;
+}
+.pick-round:active { transform: scale(0.93); }
+.pick-round svg, .pick-chip svg, .pick-reasons svg, .pick-ends svg, .pick-save svg {
+    width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.pick .is-solid { fill: currentColor; stroke: none; }
+.pick-progress { display: flex; justify-content: center; gap: 6px; }
+.pick-progress i {
+    width: 34px; height: 4px; border-radius: 4px;
+    background: color-mix(in oklab, var(--ink) 14%, transparent);
+    transition: background-color 260ms ease;
+}
+.pick-progress i.is-done { background: var(--amber); }
+.pick[data-at="result"] .pick-progress { visibility: hidden; }
+
+/* ----- Questions: forward comes from the right, back from the left ----- */
+.pick-step { position: relative; animation: pick-forward 300ms var(--ease-out); }
+.pick[data-direction="back"] .pick-step { animation-name: pick-back; }
+@keyframes pick-forward { from { opacity: 0; transform: translateX(22px); filter: blur(3px); } }
+@keyframes pick-back { from { opacity: 0; transform: translateX(-22px); filter: blur(3px); } }
+
+.pick-q { font: 400 clamp(2rem, 6vw, 2.7rem)/1.05 var(--font-display); letter-spacing: -0.015em; margin: 8px 0 22px; text-wrap: balance; }
+.pick-choices { display: grid; gap: 10px; }
+.pick-choices.is-pairs, .pick-choices.is-moods { grid-template-columns: 1fr 1fr; }
+.pick-choice {
+    --tint: var(--amber);
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 17px 18px; border-radius: 17px; text-align: left;
+    font-weight: 600; font-size: 1.02rem; line-height: 1.25; color: var(--ink);
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent);
+    transition: transform 140ms var(--ease-out), background-color 180ms ease, box-shadow 180ms ease;
+}
+.is-pairs .pick-choice { flex-direction: column; gap: 5px; padding: 20px 18px; }
+.pick-choice small { flex: none; font-size: 0.82rem; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.is-moods .pick-choice {
+    padding: 15px 16px;
+    background:
+        radial-gradient(120% 160% at 0% 0%, color-mix(in oklab, var(--tint) 20%, transparent), transparent 62%),
+        color-mix(in oklab, var(--ink) 5%, transparent);
+}
+.is-moods .pick-choice small { font-family: var(--font-mono); font-size: 0.76rem; }
+.is-moods .pick-choice:last-child { grid-column: 1 / -1; }
+.pick-choice:active:not(:disabled) { transform: scale(0.97); }
+.pick-choice:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--amber); }
+.pick-choice:disabled { opacity: 0.4; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+    .pick-choice:not(:disabled):hover {
+        background-color: color-mix(in oklab, var(--tint) 16%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--tint) 60%, transparent);
+    }
+    .pick-round:hover { color: var(--ink); }
+}
+
+.pick-from-list { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 8px 0; cursor: pointer; color: var(--ink-2); font-size: 0.95rem; }
+.pick-from-list small { color: var(--ink-3); font-size: 0.82rem; margin-left: 4px; }
+.pick-from-list input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pick-switch {
+    position: relative; flex: none; width: 42px; height: 24px; border-radius: 999px;
+    background: color-mix(in oklab, var(--ink) 16%, transparent);
+    transition: background-color 200ms var(--ease-out);
+}
+.pick-switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+    background: var(--ink); box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+    transition: transform 200ms var(--ease-out);
+}
+.pick-from-list input:checked + .pick-switch { background: var(--amber); }
+.pick-from-list input:checked + .pick-switch::after { transform: translateX(18px); background: var(--amber-ink); }
+.pick-from-list input:focus-visible + .pick-switch { outline: 2px solid var(--amber); outline-offset: 3px; }
+
+.pick-resume { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--hairline); }
+
+.pick-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    max-width: 100%; min-height: 38px; padding: 0 15px; border-radius: 999px;
+    font-size: 0.88rem; font-weight: 500; color: var(--ink-2); white-space: nowrap;
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+    transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+}
+.pick-chip b { overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--ink); }
+.pick-chip.is-main { color: var(--ink); font-weight: 600; background: color-mix(in oklab, var(--ink) 12%, transparent); }
+.pick-chip svg { width: 16px; height: 16px; transition: rotate 420ms var(--ease-out); }
+.pick-chip:active { transform: scale(0.96); }
+.pick-chip.is-main:active svg { rotate: 90deg; }
+@media (hover: hover) and (pointer: fine) { .pick-chip:hover { color: var(--ink); background: color-mix(in oklab, var(--ink) 13%, transparent); } }
+@media (pointer: coarse) { .pick-chip { min-height: 44px; } }
+
+/* ----- The answer ----- */
+.pick-hero { display: grid; grid-template-columns: 236px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; }
+.pick-frame { grid-row: 1 / -1; aspect-ratio: 2 / 3; align-self: start; border-radius: 16px; background: var(--surface-2); }
+.pick-poster {
+    display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit;
+    opacity: 0.2; transform: scale(0.94); filter: brightness(0.35);
+    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.9);
+    transition: opacity 420ms var(--ease-out), transform 600ms var(--ease-drawer), filter 800ms var(--ease-out), box-shadow 800ms var(--ease-out);
+}
+.is-lit .pick-poster {
+    opacity: 1; transform: none; filter: none;
+    box-shadow: 0 30px 60px -24px rgb(0 0 0 / 0.9), 0 16px 90px -14px color-mix(in oklab, var(--pick-glow) 70%, transparent);
+}
+.pick-frame.is-empty .pick-poster { visibility: hidden; }
+
+/* The words follow the light, a beat apart. */
+.pick-head > *, .pick-body > *, .pick-actions, .pick-tune, .pick-others { animation: pick-rise 440ms var(--ease-out) both; }
+.pick-head > :nth-child(2) { animation-delay: 50ms; }
+.pick-head > :nth-child(n + 3) { animation-delay: 95ms; }
+.pick-body > * { animation-delay: 140ms; }
+.pick-actions { animation-delay: 170ms; }
+.pick-tune, .pick-others { animation-delay: 210ms; }
+@keyframes pick-rise { from { opacity: 0; transform: translateY(10px); } }
+.pick-result.is-leaving > * { opacity: 0.35; filter: blur(3px); transition: opacity 120ms ease, filter 120ms ease; }
+
+.pick-title { font-size: clamp(2.1rem, 5.4vw, 3.3rem); line-height: 0.98; margin: 8px 0 0; text-wrap: balance; }
+.pick-title[data-length="long"] { font-size: clamp(1.7rem, 4.2vw, 2.5rem); line-height: 1.02; }
+.pick-facts { display: flex; flex-wrap: wrap; margin: 12px 0 0; color: var(--ink-2); font-size: 0.95rem; }
+.pick-facts span:not(:last-child)::after { content: "·"; margin: 0 8px; color: var(--ink-3); }
+.pick-ends { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+.pick-ends svg { width: 16px; height: 16px; color: var(--amber); }
+.pick-ends b { white-space: nowrap; font-weight: 600; color: var(--ink); }
+
+.pick-note { margin: 16px 0 0; font-size: 0.9rem; color: var(--ink-3); }
+.pick-reasons { display: grid; gap: 7px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 0.93rem; font-weight: 500; }
+.pick-reasons li { display: flex; gap: 9px; line-height: 1.35; }
+.pick-reasons svg { width: 16px; height: 16px; margin-top: 2px; color: var(--amber); stroke-width: 2.6; }
+.pick-plot {
+    margin: 16px 0 0; font-size: 0.95rem; line-height: 1.55; color: var(--ink-2);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
+}
+.pick-credits { display: grid; gap: 4px; margin: 14px 0 0; font-size: 0.88rem; }
+.pick-credits div { display: flex; gap: 8px; }
+.pick-credits dt { flex: none; color: var(--ink-3); }
+.pick-credits dd { margin: 0; color: var(--ink-2); }
+
+.pick-scores { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 16px 0 0; }
+.pick-scores .score { display: flex; align-items: baseline; gap: 7px; width: auto; }
+.pick-scores .score-dial { display: none; }
+.pick-scores .score-value { position: static; margin: 0; font: 600 0.98rem/1 var(--font-mono); color: var(--ink); }
+.pick-scores .score-label { margin: 0; font-size: 0.8rem; color: var(--ink-3); }
+
+.pick-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.pick-actions .btn { height: 46px; padding: 0 19px; }
+.pick-save[aria-pressed="true"] { color: var(--amber); }
+.pick-save[aria-pressed="true"] svg { fill: currentColor; }
+
+.pick-tune { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--hairline); }
+
+.pick-others { display: flex; align-items: center; gap: 18px; margin-top: 20px; }
+.pick-others-title { flex: none; font-size: 0.88rem; color: var(--ink-3); }
+.pick-others-row { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
+.pick-other {
+    display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px; border-radius: 13px; text-align: left;
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+    transition: transform 140ms var(--ease-out), background-color 160ms ease;
+}
+.pick-other img { width: 38px; height: 57px; flex: none; object-fit: cover; border-radius: 7px; background: var(--surface-2); }
+.pick-other span { display: grid; gap: 4px; min-width: 0; }
+.pick-other b { font-size: 0.9rem; font-weight: 600; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.pick-other small { font-size: 0.8rem; color: var(--ink-3); }
+.pick-other:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .pick-other:hover { background: color-mix(in oklab, var(--ink) 11%, transparent); } }
+
+/* The trailer takes the full width, above the film it belongs to. */
+.pick-screen {
+    grid-column: 1 / -1; aspect-ratio: 16 / 9; margin-bottom: 26px; border-radius: 16px; overflow: hidden; background: #000;
+    box-shadow: 0 0 110px -14px color-mix(in oklab, var(--pick-glow) 65%, transparent);
+    animation: pick-screen 420ms var(--ease-drawer);
+}
+@keyframes pick-screen { from { opacity: 0; transform: scale(0.95); filter: blur(8px); } }
+.pick-screen iframe { display: block; width: 100%; height: 100%; border: 0; }
+.pick-screen ~ .pick-frame { grid-row: 2 / span 2; }
+
+.pick-empty { padding: 30px 0 10px; }
+.pick-empty p { color: var(--ink-2); }
+
+@media (max-width: 640px) {
+    .pick, .pick[data-at="result"] {
+        width: 100vw; max-width: 100vw; max-height: 94dvh; margin: auto 0 0;
+        padding-bottom: calc(22px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0;
+    }
+    @starting-style { .pick[open] { opacity: 1; transform: translateY(100%); } }
+    .pick:not([open]) { opacity: 1; transform: translateY(100%); transition-timing-function: var(--ease-drawer); transition-duration: 240ms; }
+    .pick[open] { transition-timing-function: var(--ease-drawer); transition-duration: 400ms; }
+    .pick-choice { font-size: 0.96rem; }
+    .is-moods .pick-choice { min-height: 58px; align-items: center; padding: 10px 13px; }
+    .pick-hero { grid-template-columns: 124px minmax(0, 1fr); column-gap: 18px; }
+    .pick-frame { grid-row: auto; }
+    .pick-screen ~ .pick-frame { grid-row: auto; }
+    .pick-body { grid-column: 1 / -1; }
+    .pick-title { font-size: clamp(1.8rem, 8.4vw, 2.3rem); }
+    .pick-title[data-length="long"] { font-size: clamp(1.45rem, 6.6vw, 1.8rem); }
+    .pick-facts, .pick-ends { font-size: 0.88rem; }
+    .pick-actions { display: grid; grid-template-columns: 1fr 1fr; }
+    .pick-actions .btn { justify-content: center; padding: 0 10px; font-size: 0.9rem; }
+    .pick-others { display: block; }
+    .pick-others-row { margin-top: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pick, .pick[open], .pick:not([open]) { transform: none; }
+    .pick:not([open]) { opacity: 0; }
+    @starting-style { .pick[open] { opacity: 0; transform: none; } }
+    .pick-step, .pick[data-direction="back"] .pick-step, .pick-screen,
+    .pick-head > *, .pick-body > *, .pick-actions, .pick-tune, .pick-others { animation-name: pick-fade; animation-delay: 0ms; animation-duration: 200ms; }
+    .pick-poster, .is-lit .pick-poster, .pick-chip.is-main:active svg { transform: none; rotate: none; }
+    .pick-switch, .pick-switch::after { transition: none; }
+}
+@keyframes pick-fade { from { opacity: 0; } }
+@media (prefers-reduced-transparency: reduce) { .pick { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; } }
