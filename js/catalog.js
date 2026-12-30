@@ -1,23 +1,7 @@
-// The curated part of Cinema Hub: which titles we feature, how they're grouped,
-// and the trailers we know about. Everything else (posters, plots, ratings) comes from OMDb.
+import { trailers } from "./trailers.js";
 
-// imdbID -> YouTube video id
-export const trailers = {
-    tt7069210: "h9Q4zZS2v1k", tt0078748: "jQ5lPt9edzQ", tt3352390: "llEP88wJqiY",
-    tt4281724: "fN5j1MtGO2Q", tt3567288: "76yBTNDB6vU", tt0060196: "5IzCZMB35Oc",
-    tt0059578: "bNt9NcLteoU", tt0058461: "aEkjT5A9iKc", tt0063032: "nMrhQp35uUo",
-    tt11613450: "UFoCCUhEs_M", tt0071562: "OA1ij0alE0w", tt0114369: "KPOuJGkpblk",
-    tt26753003: "hJiPAJKjUVg", tt4160708: "76yBTNDB6vU", tt6079516: "1z3bGnYhMis",
-    tt0816692: "zSWdZVtXT7E", tt0120737: "V75dMMIW2B4", tt6263850: "73_1biulkYk",
-    tt0468569: "EXeTwQWrcwY", tt1375666: "YoHD9XEInc0",
-    tt9813792: "pDHqAj4eJcM", tt3743822: "yzXglr5bc3w", tt1520211: "sfAc2U20uyg",
-    tt13062500: "iTOaFootkSk", tt0903747: "HhesaQXLuRY", tt3032476: "HN4oydykJFc",
-    tt0773262: "BfBnqwnXxY8", tt2802850: "setgvHG3w48", tt0285331: "-Tldme1j_Ec",
-    tt0455275: "z-lKHRVfZXQ", tt5675620: "s4QV6OZdmWY", tt2193021: "XQS7JkQmlx8",
-    tt2017109: "VI7haj7HTCA", tt9288030: "GSycMV-_Csw", tt2085059: "1iqra1ojEvM",
-    tt1119644: "NLVWIFhLhKk", tt3230854: "M0QwBp_da28", tt0475784: "kEkZdgWu7mM",
-    tt1839578: "WYDWSNMTauQ", tt8134186: "Fp9LMsI6uJ8",
-};
+// The curated part of Cinema Hub: which titles we feature, how they're grouped,
+// and how to find a trailer (the list is in trailers.js). Everything else (posters, plots, ratings) comes from OMDb.
 
 // An editorial pairing shown between shelves.
 export const doubleBill = {
