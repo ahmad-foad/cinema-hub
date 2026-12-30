@@ -25,7 +25,8 @@ test("every film is the right one, with a poster and a trailer", () => {
     const director = { nolan: "Christopher Nolan", miyazaki: "Hayao Miyazaki", tarantino: "Quentin Tarantino", hitchcock: "Alfred Hitchcock",
         scorsese: "Martin Scorsese", kubrick: "Stanley Kubrick", kurosawa: "Akira Kurosawa", godfather: "Francis Ford Coppola",
         "lord-of-the-rings": "Peter Jackson", "dark-knight": "Christopher Nolan", before: "Richard Linklater", dollars: "Sergio Leone",
-        "indiana-jones": "Steven Spielberg" };
+        "indiana-jones": "Steven Spielberg",
+        fincher: "David Fincher", villeneuve: "Denis Villeneuve" };
     for (const c of collections) for (const f of c.films) {
         const t = all[f.id];
         assert.ok(t.poster, `${t.title} poster`);

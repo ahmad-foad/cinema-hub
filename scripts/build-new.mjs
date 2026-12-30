@@ -11,7 +11,7 @@ const API_KEY = "41bcba27";
 const DAYS = 75;          // how long a film counts as new
 const MIN_RATING = 6.5;
 const MIN_VOTES = 2000;   // fewer than this and the rating is mostly the film's friends
-const MAX_CHECKS = 60;
+const MAX_CHECKS = 45;
 const MAX_FILMS = 14;
 const DAY = 864e5;
 

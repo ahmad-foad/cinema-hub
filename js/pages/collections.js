@@ -23,7 +23,7 @@ function showAll() {
         <header class="top-head">
             <p class="eyebrow">Watch them in order</p>
             <h1 class="display top-title">Coll<em>ections</em></h1>
-            <p class="top-lede">Whole filmographies and trilogies, first film to last. Pick one and let it run for a few weeks${user ? "; every film you mark as seen moves the bar along" : ""}.</p>
+            <p class="top-lede">Whole filmographies, trilogies and a few themes, first film to last. Pick one and let it run for a few weeks${user ? "; every film you mark as seen moves the bar along" : ""}.</p>
             <p class="coll-own" data-needs-cloud hidden><a class="btn btn-ghost" href="/list.html">Or make your own list</a></p>
         </header>
         <div class="coll-grid">${collections.map((c) => collectionCardHTML(c, seen)).join("")}</div>`;
