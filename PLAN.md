@@ -85,6 +85,21 @@ fire. It now saves the moment you press Save.
 - Each Top 250 film has a saved copy in data/films/, so opening those films never uses OMDb.
 - Lighthouse on the Top 250 page (local, simulated slow phone): performance 89, layout shift 0, best practices 100, SEO 100.
 
+## The five upgrades, and Pick for me first (29–30 Dec)
+| Upgrade | Status | Commit |
+| --- | --- | --- |
+| Pick for me, rebuilt: on every page, three questions, hand-tagged moods, learns from your ratings, trailer inside, nudges | Live | 52385d3 |
+| A playable trailer for every Top 250 film (check: `node scripts/check-trailers.mjs`) | Live | affbd3b |
+| Your year in film as a full-screen recap; in January it opens on the year that just ended | Live | 65002a9 |
+| Found on search: sitemap.xml, robots.txt, title, description and structured data per film and collection | Live | 38200a4 |
+| About page: what the site is for, what it keeps about you, credit for every source | Live | 38200a4 |
+| Collections: 14, in order, with a mood and your progress; on the home page and film pages | Live | 38200a4 |
+
+**Notes:**
+- IMDb scores are left out of the structured data on purpose: Google's rules don't allow ratings taken from other sites.
+- To add a collection, edit js/collections.js, then run build-titles.mjs, build-sitemap.mjs and test-collections.mjs.
+- Google finds a sitemap faster if the site's owner adds it in Google Search Console.
+
 **Saved for later** (13 Dec: you asked to keep these for later; each needs your decisions on who can see what):
 - Lists you can make and share ("My favourite horror", etc.).
 - Follow a friend and see their diary.
