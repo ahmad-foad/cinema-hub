@@ -80,3 +80,5 @@
 .coll-films { margin-top: clamp(40px, 6vw, 64px); }
 .coll-more { margin: 0 0 clamp(20px, 3vw, 30px); font-size: clamp(1.8rem, 3.4vw, 2.6rem); }
 .coll-more-grid { margin-top: 0; }
+.coll-own { margin: 24px 0 0; }
+.coll-own[hidden] { display: none; }

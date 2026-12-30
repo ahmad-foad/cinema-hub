@@ -53,6 +53,7 @@ function footerHTML() {
         <nav class="footer-links" aria-label="Explore">
             <a href="/top250.html">Top 250</a>
             <a href="/collections.html">Collections</a>
+            <a href="/list.html" data-needs-cloud hidden>Lists</a>
             <a href="/party.html" data-needs-cloud hidden>Watch party</a>
             <a href="/about-us.html">About</a>
         </nav>

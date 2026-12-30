@@ -40,3 +40,9 @@ html.light .account-dialog .account-error { color: #b3261e; }
 }
 @media (prefers-reduced-motion: reduce) { .account-dialog, .account-dialog:not([open]) { transform: none; } }
 @media (prefers-reduced-transparency: reduce) { .account-dialog { background: var(--surface); backdrop-filter: none; } }
+
+/* Add to a list (film page) */
+.pick-lists { display: grid; margin-top: 16px; max-height: 46vh; overflow-y: auto; }
+.pick-lists p { margin: 0; color: var(--ink-2); }
+.pick-list { display: flex; align-items: center; gap: 14px; min-height: 50px; border-bottom: 1px solid var(--hairline); cursor: pointer; overflow-wrap: anywhere; }
+.pick-list input { flex: none; width: 20px; height: 20px; accent-color: var(--amber); }

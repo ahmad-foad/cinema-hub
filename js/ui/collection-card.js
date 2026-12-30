@@ -4,11 +4,12 @@
 //   filmsFor(ids)               -> Promise<{ [id]: film }>  (saved lists first, so it costs one or two requests)
 //   seenIds()                   -> Set of film ids in your diary (empty when signed out)
 //   collectionCardHTML(c)       -> string
+//   fanCardHTML({ href, ids, eyebrow, name, status, tint }) -> string   the same card for any set of films (your lists)
 //   fillCollectionCards(root)   -> puts the posters in every card inside root
 
 import { getTitles, posterAt } from "../omdb.js";
 import { loadTop } from "../top-list.js";
-import { collectionById, collectionProgress } from "../collections.js";
+import { collectionProgress } from "../collections.js";
 import { escape } from "./cards.js";
 
 export async function filmsFor(ids) {
@@ -23,27 +24,34 @@ export function seenIds() {
 }
 
 // The fan shows the first, middle and last film.
-const fanOf = (c) => [c.films[0], c.films[Math.floor(c.films.length / 2)], c.films.at(-1)].map((f) => f.id);
+const fanOf = (ids) => [...new Set([ids[0], ids[Math.floor(ids.length / 2)], ids.at(-1)])];
+
+export function fanCardHTML({ href, ids, eyebrow, name, status, tint = "var(--amber)", bar = 0 }) {
+    return `
+    <a class="coll-card" href="${escape(href)}" data-fan="${escape(fanOf(ids).join(","))}" style="--tint:${tint}">
+        <span class="coll-fan" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="coll-copy">
+            <span class="eyebrow">${escape(eyebrow)}</span>
+            <span class="display coll-name">${escape(name)}</span>
+            <span class="coll-status">${status}</span>
+        </span>
+        ${bar ? `<span class="coll-bar" aria-hidden="true"><span style="width:${bar * 100}%"></span></span>` : ""}
+    </a>`;
+}
 
 export function collectionCardHTML(c, seen = seenIds()) {
     const progress = collectionProgress(c, seen);
     const done = progress.seen === progress.total;
     const status = !progress.seen ? `${progress.total} films` : done ? "All seen ✓" : `${progress.seen} of ${progress.total} seen`;
-    return `
-    <a class="coll-card" href="/collections.html?c=${c.id}" data-collection="${c.id}" style="--tint:${c.tint}">
-        <span class="coll-fan" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="coll-copy">
-            <span class="eyebrow">${escape(c.eyebrow)}</span>
-            <span class="display coll-name">${escape(c.short)}</span>
-            <span class="coll-status">${status}</span>
-        </span>
-        ${progress.seen ? `<span class="coll-bar" aria-hidden="true"><span style="width:${(progress.seen / progress.total) * 100}%"></span></span>` : ""}
-    </a>`;
+    return fanCardHTML({
+        href: `/collections.html?c=${c.id}`, ids: c.films.map((f) => f.id), eyebrow: c.eyebrow, name: c.short, status,
+        tint: c.tint, bar: progress.seen / progress.total,
+    });
 }
 
 export async function fillCollectionCards(root) {
-    const cards = [...root.querySelectorAll("[data-collection]")];
-    const fans = cards.map((card) => fanOf(collectionById(card.dataset.collection)));
+    const cards = [...root.querySelectorAll("[data-fan]")];
+    const fans = cards.map((card) => card.dataset.fan.split(","));
     const films = await filmsFor([...new Set(fans.flat())]);
     cards.forEach((card, i) => {
         card.querySelectorAll(".coll-fan span").forEach((slot, n) => {

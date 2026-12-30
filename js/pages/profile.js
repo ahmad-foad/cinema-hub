@@ -1,7 +1,9 @@
 import { getTitles } from "../omdb.js";
 import { cardHTML, skeletonHTML, bindCards } from "../ui/cards.js";
 import { mountChrome } from "../ui/chrome.js";
-import { cloudLogout, syncState } from "../sync.js";
+import { cloudCall, cloudLogout, syncState } from "../sync.js";
+import { cloudReady } from "../cloud.js";
+import { fanCardHTML, fillCollectionCards } from "../ui/collection-card.js";
 import { mountAccount } from "../ui/account.js";
 import { diaryTitles } from "../diary-titles.js";
 import { tasteOf, tasteHTML } from "../ui/taste.js";
@@ -76,6 +78,16 @@ async function renderSaved() {
     fillGrid($("saved-grid"), ids, (t) => cardHTML(t));
 }
 renderSaved();
+
+async function renderLists() {
+    if (!(await cloudReady()) || await syncState() !== "on") return;
+    const lists = await cloudCall("mn_list_mine").catch(() => []);
+    if (!lists.length) return;
+    $("lists-grid").innerHTML = lists.map((l) => fanCardHTML({ href: `/list.html?l=${l.id}`, ids: l.films, eyebrow: "Your list", name: l.title, status: `${l.films.length} ${l.films.length === 1 ? "film" : "films"}` })).join("");
+    $("lists-section").hidden = false;
+    fillCollectionCards($("lists-grid"));
+}
+renderLists();
 
 // Your diary: what you've seen, your stars, and the line you wrote.
 async function renderDiary() {

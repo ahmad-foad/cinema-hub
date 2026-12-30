@@ -7,6 +7,7 @@ import { filmsFor, seenIds, collectionCardHTML, fillCollectionCards } from "../u
 import { collections, collectionById, collectionProgress } from "../collections.js";
 import { collectionHead, applyHead } from "../page-head.js";
 import { setAmbient } from "../ambient.js";
+import { showCloudLinks } from "../cloud.js";
 
 mountChrome();
 
@@ -23,9 +24,11 @@ function showAll() {
             <p class="eyebrow">Watch them in order</p>
             <h1 class="display top-title">Coll<em>ections</em></h1>
             <p class="top-lede">Whole filmographies and trilogies, first film to last. Pick one and let it run for a few weeks${user ? "; every film you mark as seen moves the bar along" : ""}.</p>
+            <p class="coll-own" data-needs-cloud hidden><a class="btn btn-ghost" href="/list.html">Or make your own list</a></p>
         </header>
         <div class="coll-grid">${collections.map((c) => collectionCardHTML(c, seen)).join("")}</div>`;
     fillCollectionCards(main);
+    showCloudLinks(main);
 }
 
 function progressHTML(c) {

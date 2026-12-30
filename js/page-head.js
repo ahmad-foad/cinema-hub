@@ -3,6 +3,7 @@
 // Interface:
 //   filmHead(title)             -> head for a film or series page
 //   collectionHead(collection)  -> head for a collection page
+//   listHead(list)              -> head for someone's shared list (from mn_list_get)
 //   applyHead(head)             -> writes it into the open page (browser)
 //   renderHead(html, head)      -> writes it into a page's HTML (middleware.js, for bots)
 //
@@ -81,6 +82,17 @@ export function collectionHead(c) {
             name: c.title,
             itemListElement: c.films.map((f, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE}/movie.html?id=${f.id}` })),
         },
+    };
+}
+
+export function listHead(list) {
+    return {
+        title: `${list.title} — Movie Night`,
+        description: clip([`${list.films.length} films, chosen by ${list.by || "a friend"}.`, list.note].filter(Boolean).join(" "), 300),
+        image: `${SITE}/images/og-card.jpg`,
+        url: `${SITE}/list.html?l=${encodeURIComponent(list.id)}`,
+        type: "website",
+        data: { "@context": "https://schema.org", "@type": "ItemList", name: list.title, numberOfItems: list.films.length },
     };
 }
 

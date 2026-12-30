@@ -9,6 +9,7 @@ import { mountChrome } from "../ui/chrome.js";
 import { spring } from "../motion.js";
 import { mountCast } from "../ui/cast.js";
 import { wireShareButton } from "../ui/share.js";
+import { mountAddToList } from "../ui/add-to-list.js";
 import { imdbOf } from "../people.js";
 import { collectionsWith } from "../collections.js";
 import { applyHead, filmHead } from "../page-head.js";
@@ -83,6 +84,7 @@ function paint(t) {
     wireSave(t.id);
     wireSeen(t);
     wireShare(t);
+    mountAddToList($("add-list-btn"), t);
 
     const imdb = $("imdb-link");
     imdb.href = `https://www.imdb.com/title/${t.id}/`;
