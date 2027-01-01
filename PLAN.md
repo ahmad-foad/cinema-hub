@@ -113,11 +113,3 @@ fire. It now saves the moment you press Save.
 **The database step:** `supabase/upgrade-2.sql` was run on 30 Dec; everything is switched on.
 
 **Saved for later:** follow a friend and see their diary (needs a decision on who can see what).
-
-## Film cursors (1 Jan 2027)
-| Upgrade | Status | Commit |
-| --- | --- | --- |
-| Over a poster the mouse becomes something from that film; a gold ring everywhere else; on/off at the foot of every page | Live | see git log |
-
-- To give a film its own cursor, add its IMDb id to `own` in js/film-motifs.js, then run test-motifs.mjs. All other films get one that suits their kind.
-- Off by default on devices set to show less motion, and never on touch screens.

@@ -61,7 +61,6 @@ function footerHTML() {
             <a href="https://discord.com/users/737957260638158878" target="_blank" rel="noopener">Discord</a>
             <button type="button" data-private-contact>Telegram</button>
             <button type="button" data-private-contact>Email</button>
-            <button type="button" data-film-cursors hidden></button>
         </nav>
         <p class="footer-private" role="status" aria-live="polite"></p>
     </div>`;
@@ -102,19 +101,6 @@ function wirePrivateContacts(root) {
     });
 }
 
-// Over a poster the mouse becomes something from that film. Only loaded where there is a mouse.
-async function wireFilmCursors(footer) {
-    if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const { startFilmCursors, setFilmCursors, filmCursorsOn, filmCursorsSuit } = await import("./film-cursor.js");
-    startFilmCursors();
-    const button = footer?.querySelector("[data-film-cursors]");
-    if (!button || !filmCursorsSuit()) return;
-    const label = () => { button.textContent = `Film cursors: ${filmCursorsOn() ? "on" : "off"}`; };
-    button.addEventListener("click", () => { setFilmCursors(!filmCursorsOn()); label(); });
-    label();
-    button.hidden = false;
-}
-
 export function mountChrome() {
     // Cloud sync (off until js/sync-config.js is filled in). Loaded separately so it can never stop the page.
     if (window.Auth?.currentUser()) import("../sync.js").then((m) => m.startSync()).catch(() => {});
@@ -140,5 +126,4 @@ export function mountChrome() {
         wirePrivateContacts(footer);
         showCloudLinks(footer);
     }
-    wireFilmCursors(footer).catch(() => {});
 }
