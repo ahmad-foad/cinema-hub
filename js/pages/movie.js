@@ -161,6 +161,7 @@ function setupTrailer(t) {
 
 function tiltPoster() {
     const poster = $("film-poster");
+    poster.dataset.filmCursor = id;
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const s = { x: 0, y: 0 };
     const apply = () => { poster.style.transform = `perspective(1400px) rotateX(${s.x}deg) rotateY(${s.y}deg)`; };
